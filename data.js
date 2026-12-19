@@ -346,7 +346,7 @@ export class ClimateDataStore {
     return this.elementEntries.has(String(code));
   }
 
-  async setElement(code, stillSelected = () => true) {
+  async loadElement(code) {
     const elementCode = String(code);
     const entry = this.elementEntries.get(elementCode);
     if (!entry) throw new Error(`Unknown climate element: ${elementCode}`);
@@ -363,6 +363,12 @@ export class ClimateDataStore {
     if (loaded.manifest.mesh_count !== EXPECTED_MESH_COUNT || manifestCode !== elementCode) {
       throw new Error(`気候データ契約が一致しません: ${elementCode}`);
     }
+    return loaded;
+  }
+
+  async setElement(code, stillSelected = () => true) {
+    const elementCode = String(code);
+    const loaded = await this.loadElement(elementCode);
     if (!stillSelected()) return null;
     this.activeElementCode = elementCode;
     this.climateManifest = loaded.manifest;
@@ -463,11 +469,17 @@ export class ClimateDataStore {
       && entry.id.endsWith(`-${latest.source_sha256.slice(0, 12)}`))?.id;
   }
 
-  async useForecastEdition(product, id = "latest") {
-    const sequence = this.editionSequence = (this.editionSequence || 0) + 1;
+  async ensureSeason() {
     if (!this.seasonManifest) {
       this.seasonRequest ??= this.loadSeason().finally(() => { this.seasonRequest = null; });
       await this.seasonRequest;
+    }
+  }
+
+  async useForecastEdition(product, id = "latest") {
+    const sequence = this.editionSequence = (this.editionSequence || 0) + 1;
+    if (!this.seasonManifest) {
+      await this.ensureSeason();
       if (sequence !== this.editionSequence) return false;
     }
     const entries = this.forecastEditions(product);
@@ -527,6 +539,30 @@ export class ClimateDataStore {
       if (pointInGeometry(lon, lat, entry.feature.geometry)) return entry.feature;
     }
     return null;
+  }
+
+  latestRegion(lat, lon) {
+    return this.latestRegions?.features.find(f => pointInGeometry(lon, lat, f.geometry));
+  }
+
+  async municipalities() {
+    this.placesRequest ??= fetchJson("./data/places.json").then(d => {
+      if (d.schema_version !== 1 || d.places.length !== 1918) throw new Error("市区町村データ不一致");
+      return d.places.map(([id, pref, name, kana, lat, lon]) => ({ id, pref, name, kana, lat, lon }));
+    }).catch(error => { this.placesRequest = null; throw error; });
+    return this.placesRequest;
+  }
+
+  async snowSupport() {
+    this.snowRequest ??= fetchJson("./data/snow-support.json").then(d => {
+      if (d.schema_version !== 1 || d.element !== "501" || d.stations.length !== 320
+        || !Object.keys(d.windows).every(w => d.windows[w].length === 13
+          && d.source_sha256["mesh_" + w] === this.climateCatalog.source.input_sha256["mesh1km_501_" + w + ".csv.gz"])) {
+        throw new Error("積雪の観測点データ不一致");
+      }
+      return d;
+    }).catch(error => { this.snowRequest = null; throw error; });
+    return this.snowRequest;
   }
 
   recentTemperatureRange() {

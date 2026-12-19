@@ -258,11 +258,67 @@ const CanvasPlaceLabelLayer = L.Layer.extend({
   },
 });
 
-function temperatureAnomalyColor(value) {
-  const index = TEMPERATURE_ANOMALY_LEGEND.breaks.findIndex((limit) => value <= limit);
-  return TEMPERATURE_ANOMALY_LEGEND.colors[
-    index < 0 ? TEMPERATURE_ANOMALY_LEGEND.colors.length - 1 : index
-  ];
+function legendColor(value, legend) {
+  const index = legend.breaks.findIndex(limit => value <= limit);
+  return legend.colors[index < 0 ? legend.colors.length - 1 : index];
+}
+
+// The overview is a sampled image. At inspection zooms draw the native
+// 30" × 45" cells using the same binary data as the point readout.
+const MESH_ZOOM = 9;
+
+function visibleMeshPrefixes(chunks, bounds) {
+  return Object.keys(chunks).filter(prefix => {
+    const south = Number(prefix.slice(0, 2)) / 1.5;
+    const west = 100 + Number(prefix.slice(2));
+    return south < bounds.getNorth() && south + 2 / 3 > bounds.getSouth()
+      && west < bounds.getEast() && west + 1 > bounds.getWest();
+  });
+}
+
+function drawClimateMeshes(canvas, map, chunks, model) {
+  const { manifest, month, mode } = model;
+  const period = month === 13 ? "annual" : "monthly";
+  const legend = manifest.rasters.legends[period][mode];
+  const zoom = map.getZoom();
+  const origin = map.getPixelBounds().min;
+  const size = map.getSize();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.max(1, Math.round(size.x * dpr));
+  canvas.height = Math.max(1, Math.round(size.y * dpr));
+  canvas.style.width = `${size.x}px`;
+  canvas.style.height = `${size.y}px`;
+  const context = canvas.getContext("2d");
+  const xs = new Map();
+  const ys = new Map();
+  // Round shared edges once at device-pixel resolution, avoiding hairlines.
+  const x = col => {
+    if (!xs.has(col)) xs.set(col, Math.round((map.project([0, col / 80], zoom).x - origin.x) * dpr));
+    return xs.get(col);
+  };
+  const y = row => {
+    if (!ys.has(row)) ys.set(row, Math.round((map.project([row / 120, 0], zoom).y - origin.y) * dpr));
+    return ys.get(row);
+  };
+  for (const chunk of chunks) {
+    const { count, monthCount, values, nodata, scale } = chunk;
+    const first = (month - 1) * count;
+    const second = first + monthCount * count;
+    for (let i = 0; i < count; i++) {
+      const col = Math.floor(chunk.lons[i] * 80);
+      const row = Math.floor(chunk.lats[i] * 120);
+      const left = x(col), right = x(col + 1);
+      const top = y(row + 1), bottom = y(row);
+      if (left >= canvas.width || right <= 0 || top >= canvas.height || bottom <= 0) continue;
+      const a = values[first + i], b = values[second + i];
+      // Keep both operands in hundredths until after subtraction.
+      const difference = mode === "difference";
+      const raw = difference ? b - a : model.window === "1996_2025" ? b : a;
+      if (difference ? a === nodata || b === nodata : raw === nodata) continue;
+      context.fillStyle = legendColor(raw / scale, legend);
+      context.fillRect(left, top, right - left, bottom - top);
+    }
+  }
 }
 
 function dominantClass(probabilities) {
@@ -397,6 +453,7 @@ export class ClimateMap {
     this.map.createPane("boundaryPane").style.zIndex = 430;
     this.map.createPane("placeLabelPane").style.zIndex = 440;
     this.map.createPane("selectionPane").style.zIndex = 450;
+    this.map.getPane("climatePane").style.pointerEvents = "none";
     this.map.getPane("recentTemperaturePane").style.pointerEvents = "none";
     this.map.getPane("boundaryPane").style.pointerEvents = "none";
     this.map.getPane("placeLabelPane").style.pointerEvents = "none";
@@ -410,6 +467,9 @@ export class ClimateMap {
     this.terrainLayer = null;
     this.terrainStyle = "color";
     this.climateLayer = null;
+    this.climateModel = null;
+    this.climateCanvas = null;
+    this.climatePending = null;
     this.seasonLayer = null;
     this.recentTemperatureLayer = null;
     this.recentTemperatureMarkers = new Map();
@@ -419,6 +479,11 @@ export class ClimateMap {
     this.setBase("pale");
     this.map.on("click", (event) => this.handlers.onMapClick?.(event.latlng));
     this.map.on("moveend zoomend", () => this.handlers.onViewChange?.(this.viewState()));
+    this.map.on("moveend", () => {
+      if (this.climateModel && (this.map.getZoom() >= MESH_ZOOM || !this.climateLayer)) {
+        this.refreshClimateLayer(true);
+      }
+    });
     this.map.on("mousemove", (event) => this.handlers.onPointerMove?.(event.latlng));
     this.map.getContainer().addEventListener("mouseleave", () => this.handlers.onPointerLeave?.());
     this.map.on("movestart zoomstart", () => this.handlers.onPointerLeave?.());
@@ -513,8 +578,48 @@ export class ClimateMap {
     }).addTo(this.map);
   }
 
-  setClimateRaster(path, render, opacity = 0.84) {
+  setClimateRaster(path, render, opacity, store, state) {
+    const { element, month, mode, window } = state;
+    this.climateModel = { path, render, opacity, store, manifest: store.climateManifest, element, month: Number(month), mode, window };
+    this.refreshClimateLayer();
+  }
+
+  refreshClimateLayer(moved = false) {
     if (this.climateLayer) this.map.removeLayer(this.climateLayer);
+    this.climateLayer = null;
+    this.climateCanvas?.remove();
+    this.climateCanvas = null;
+    this.climatePending = null;
+    if (!this.climateModel) return;
+    // Each pan, resize or new selection invalidates all older chunk requests.
+    const model = { ...this.climateModel };
+    this.climateModel = model;
+    const pending = this.loadClimateLayer(model).then(() => {
+      if (this.climatePending !== pending) return false;
+      if (!moved) this.handlers.onClimateLoad?.();
+      return true;
+    }, () => {
+      if (this.climatePending === pending) this.handlers.onClimateError?.();
+      return false;
+    });
+    this.climatePending = pending;
+  }
+
+  async loadClimateLayer(model) {
+    const { path, render, store, manifest, element, opacity } = model;
+    if (this.map.getZoom() >= MESH_ZOOM) {
+      const prefixes = visibleMeshPrefixes(manifest.chunks, this.map.getBounds());
+      const chunks = await Promise.all(prefixes.map(prefix => store.loadChunk(prefix + "0000", element)));
+      if (this.climateModel !== model || this.map.getZoom() < MESH_ZOOM) return;
+      const canvas = L.DomUtil.create("canvas", "climate-mesh leaflet-zoom-hide");
+      canvas.setAttribute("aria-hidden", "true");
+      drawClimateMeshes(canvas, this.map, chunks, model);
+      canvas.style.opacity = String(model.opacity);
+      L.DomUtil.setPosition(canvas, this.map.containerPointToLayerPoint([0, 0]));
+      this.map.getPane("climatePane").appendChild(canvas);
+      this.climateCanvas = canvas;
+      return;
+    }
     const bounds = [[render.bounds.south, render.bounds.west], [render.bounds.north, render.bounds.east]];
     this.climateLayer = L.imageOverlay(path, bounds, {
       pane: "climatePane",
@@ -523,15 +628,23 @@ export class ClimateMap {
       className: "climate-raster",
       alt: "全国1km気候平均の表示用縮約画像",
     });
-    this.climateLayer.on("load", () => this.handlers.onClimateLoad?.());
-    this.climateLayer.on("error", () => this.handlers.onClimateError?.());
-    this.climateLayer.addTo(this.map);
+    await new Promise((resolve, reject) => {
+      this.climateLayer.once("load", resolve);
+      this.climateLayer.once("error remove", reject);
+      this.climateLayer.addTo(this.map);
+    });
   }
 
   setClimateOpacity(opacity) {
+    if (!this.climateModel) return;
+    if (opacity <= 0) {
+      this.climateModel = null;
+      this.refreshClimateLayer();
+      return;
+    }
+    this.climateModel.opacity = opacity;
     this.climateLayer?.setOpacity(opacity);
-    const image = this.climateLayer?.getElement();
-    if (image) image.setAttribute("aria-hidden", opacity <= 0 ? "true" : "false");
+    if (this.climateCanvas) this.climateCanvas.style.opacity = String(opacity);
   }
 
   setRecentTemperature(points, visible = true) {
@@ -549,7 +662,7 @@ export class ClimateMap {
         radius: 4,
         selected: false,
         opacity: 0.96,
-        fillColor: temperatureAnomalyColor(point.anomaly),
+        fillColor: legendColor(point.mapValue ?? point.anomaly, point.mapLegend ?? TEMPERATURE_ANOMALY_LEGEND),
         fillOpacity: 0.96,
       });
       marker.bindTooltip(recentTemperatureTooltip(point), {
@@ -643,6 +756,9 @@ export class ClimateMap {
   }
 
   async capture(payload) {
+    const pending = this.climatePending;
+    if (pending && !(await pending)) throw new Error("気候面の描画完了後にもう一度お試しください");
+    const climateElement = this.climateCanvas || this.climateLayer?.getElement();
     const mapNode = this.map.getContainer();
     const rect = mapNode.getBoundingClientRect();
     const scale = Math.min(2, window.devicePixelRatio || 1.5);
@@ -654,7 +770,7 @@ export class ClimateMap {
     context.fillStyle = "#e9f0f4";
     context.fillRect(0, 0, rect.width, rect.height);
 
-    const drawable = [...mapNode.querySelectorAll("img.leaflet-tile-loaded, img.leaflet-image-layer, canvas.leaflet-zoom-animated")];
+    const drawable = [...mapNode.querySelectorAll("img.leaflet-tile-loaded, img.leaflet-image-layer, canvas.leaflet-zoom-animated, canvas.climate-mesh")];
     for (const element of drawable) {
       const layerRect = element.getBoundingClientRect();
       if (layerRect.width <= 0 || layerRect.height <= 0) continue;
@@ -672,13 +788,18 @@ export class ClimateMap {
         }
         context.save();
         context.globalAlpha = layerOpacity;
+        if (element === climateElement) context.imageSmoothingEnabled = false;
         context.filter = layerFilters.join(" ") || "none";
         context.drawImage(element, layerRect.left - rect.left, layerRect.top - rect.top, layerRect.width, layerRect.height);
         context.restore();
-      } catch {
+      } catch (error) {
         context.restore();
+        if (element === climateElement) throw error;
         // The same-origin climate raster and canvas overlays remain exportable.
       }
+    }
+    if (this.climatePending !== pending || (pending && !drawable.includes(climateElement))) {
+      throw new Error("気候面の表示が変わりました。もう一度お試しください");
     }
 
     const titleWidth = Math.min(rect.width - 28, 620);
@@ -778,7 +899,10 @@ export class ClimateMap {
     const barY = legendY + legendHeaderHeight;
     const barWidth = 32;
     const gradient = context.createLinearGradient(0, barY + barHeight, 0, barY);
-    legend.colors.forEach((color, index) => gradient.addColorStop(index / (legend.colors.length - 1), color));
+    legend.colors.forEach((color, index) => {
+      gradient.addColorStop(index / legend.colors.length, color);
+      gradient.addColorStop((index + 1) / legend.colors.length, color);
+    });
     context.fillStyle = gradient;
     context.fillRect(barX, barY, barWidth, barHeight);
     context.strokeStyle = "#52646d";

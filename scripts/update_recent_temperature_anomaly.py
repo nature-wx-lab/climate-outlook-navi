@@ -59,6 +59,11 @@ OBSDL_INDEX_URL = "https://www.data.jma.go.jp/risk/obsdl/index.php"
 OBSDL_STATION_URL = "https://www.data.jma.go.jp/risk/obsdl/top/station"
 OBSDL_TABLE_URL = "https://www.data.jma.go.jp/risk/obsdl/show/table"
 LATEST_PERIOD_TABLE_URL = "https://www.data.jma.go.jp/stats/mdrr/tenkou/alltable/tem00.csv"
+PUBLIC_MANIFEST_URL = "https://nature-wx-lab.github.io/climate-outlook-navi/data/recent-temperature/manifest.json"
+JST = timezone(timedelta(hours=9))
+# https://www.data.jma.go.jp/stats/mdrr/tenkou/legend.html
+PUBLICATION_HOUR_JST = 5
+STALE_HOUR_JST = 18
 
 USER_AGENT = "NatureWxLab Climate Outlook Navi public dataset builder"
 NORMAL_ELEMENT = "0500"
@@ -772,7 +777,7 @@ def reconcile_retained_observations(
             f"official observation end moved backwards: {target_end} < {existing_end}"
         )
     # JMA daily observations can be completed or revised after their first
-    # publication. Re-fetch the complete public retention window on every run
+    # publication. Re-fetch the complete public retention window on every update
     # so a value that was initially missing (or later corrected) self-heals.
     # Normals and station metadata remain cached; only observations are read
     # again, keeping this substantially lighter than a full bootstrap.
@@ -1112,12 +1117,67 @@ def load_existing() -> dict[str, Any]:
     return latest
 
 
-def main() -> None:
+def observation_target(now: datetime) -> date:
+    """Use actual JST execution time, including queued runs crossing midnight."""
+    local = now.astimezone(JST)
+    return local.date() - timedelta(days=2 if local.hour < PUBLICATION_HOUR_JST else 1)
+
+
+def source_ready(now: datetime, official_end: date, retained_end: date | None) -> bool:
+    local = now.astimezone(JST)
+    if official_end >= local.date():
+        raise ValueError(f"official observation end is not a completed day: {official_end}")
+    if retained_end is not None and official_end < retained_end:
+        raise ValueError(f"official observation end moved backwards: {official_end} < {retained_end}")
+    target = observation_target(local)
+    if official_end >= target:
+        return True
+    detail = f"JMA temperature table ends {official_end}, expected through {target} (JST)"
+    if (local.date() - official_end).days >= 3 or local.hour >= STALE_HOUR_JST:
+        raise ValueError(f"stale observation source: {detail}")
+    if retained_end is None or retained_end < official_end:
+        raise ValueError(f"retained observations are also overdue ({retained_end}): {detail}")
+    print(f"::warning::{detail}. Waiting for the next observation slot.")
+    return False
+
+
+def pending_observation_deployment() -> bool:
+    """Recover a successful data push followed by a failed Pages deployment."""
+    from verify_deployed_pages import fetch
+
+    local = json.loads(MANIFEST_PATH.read_bytes())
+    public = json.loads(fetch(PUBLIC_MANIFEST_URL))
+    if (
+        public.get("schema_version") != 2
+        or not re.fullmatch(r"recent-temperature-[0-9a-f]{16}", public["dataset_id"])
+        or public["files"]["latest"]["path"] != "latest.json"
+        or not re.fullmatch(r"[0-9a-f]{64}", public["files"]["latest"]["sha256"])
+    ):
+        raise ValueError("invalid public observation manifest")
+    if date.fromisoformat(public["observation_end"]) > date.fromisoformat(local["observation_end"]):
+        raise ValueError("public observations are newer than main")
+    return (
+        public["observation_end"] != local["observation_end"]
+        or public["dataset_id"] != local["dataset_id"]
+        or public["files"]["latest"]["sha256"] != local["files"]["latest"]["sha256"]
+    )
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--bootstrap",
         action="store_true",
         help="rebuild all recent observations from the JMA download service",
+    )
+    mode.add_argument(
+        "--scheduled", action="store_true",
+        help="skip JMA entirely if the validated JST observation day is already saved",
+    )
+    mode.add_argument(
+        "--check-public", action="store_true",
+        help="compare Pages to main without downloading observations or writing data",
     )
     parser.add_argument("--retention-days", type=int, default=125)
     parser.add_argument("--request-delay", type=float, default=0.2)
@@ -1141,12 +1201,39 @@ def main() -> None:
         type=date.fromisoformat,
         help="last observation date (default: latest official table date)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.check_public:
+        print("redeploy=" + ("true" if pending_observation_deployment() else "false"))
+        return
+    if args.scheduled and args.target_end is not None:
+        parser.error("--scheduled derives the target day from JST, not --target-end")
 
     if not 93 <= args.retention_days <= 180:
         raise ValueError("retention-days must be between 93 and 180")
     if not 0 <= args.request_delay <= 10:
         raise ValueError("request-delay must be between 0 and 10 seconds")
+
+    now = datetime.now(JST)
+    existing: dict[str, Any] | None = None
+    retained_end = None
+    if MANIFEST_PATH.is_file() and LATEST_PATH.is_file():
+        existing = load_existing()
+        retained_end = date.fromisoformat(existing["dates"][-1])
+        if retained_end >= now.date():
+            raise ValueError(f"retained observation end is not a completed day: {retained_end}")
+        if args.scheduled and retained_end >= observation_target(now):
+            # A timestamp alone is insufficient evidence of a valid update.
+            from verify_contract import verify_recent_temperature
+
+            verified = verify_recent_temperature(ROOT)
+            if verified["date_count"] != args.retention_days:
+                raise ValueError("retained observation window length mismatch")
+            print(json.dumps({
+                "status": "already_current", "observation_end": retained_end.isoformat(),
+                "dataset_id": verified["dataset_id"], "changed": False,
+            }))
+            return
 
     official_raw = request_bytes(LATEST_PERIOD_TABLE_URL)
     official_end, population, official_values = parse_latest_period_table(
@@ -1157,10 +1244,12 @@ def main() -> None:
         raise ValueError(
             f"target end {target_end} must match latest official table {official_end}"
         )
+    if not source_ready(now, official_end, retained_end):
+        # The table is one update behind but covers exactly the retained end.
+        # A pending day must not hide bad coverage or changed official values.
+        verify_latest_five_day(existing, official_end, official_values)
+        return
 
-    existing: dict[str, Any] | None = None
-    if MANIFEST_PATH.is_file() and LATEST_PATH.is_file():
-        existing = load_existing()
     needs_bootstrap = (
         args.bootstrap
         or existing is None

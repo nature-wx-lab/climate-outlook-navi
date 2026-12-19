@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generator_version": "2.0.2",
-  "dataset_id": "climate-baseline-all-9c5b7a1f6c29f0f9",
-  "generated_at": "2026-07-17T13:10:40+09:00",
+  "generator_version": "2.1.0",
+  "dataset_id": "climate-baseline-all-0019ba2fb25ee3af",
+  "generated_at": "2026-12-19T19:38:07+09:00",
   "source": {
     "logical_database_id": "naturewxlab-climate-foundation-db",
     "database_version": "v2.9",
@@ -27,7 +27,7 @@
       "mesh1km_610_1996_2025.csv.gz": "fff29adaf7b26c7ae64c4c470b7da1164f9c1cee5c5fedb5cfcf5f72028d75a0",
       "prefectures.geojson": "82cfa0c689834819fa1e4357279f82ea766c5b2255bc4f20f8cb7b96c8aa70bb"
     },
-    "generator_config_sha256": "c5465dec64973bf98114a9797bdca3a2032c5e18c2a5dcf0a3ff3c92ef0d6d60"
+    "generator_config_sha256": "274fd07595ec65f4e5180250f0f8aed0aa880502ea00d3dd60af2acce554d13f"
   },
   "mesh_count": 387717,
   "windows": [
@@ -60,8 +60,8 @@
       "quality_note": "観測値等をもとにNature Wx Labが独自算出・独自内挿した1km面です。",
       "manifest": {
         "path": "manifest.json",
-        "bytes": 64726,
-        "sha256": "5e32c3a63b78e4c862eb84eb76652ae5d8a6a3aff66389584c9e3e949e49bcfb"
+        "bytes": 64874,
+        "sha256": "4767fe8826378096cfb9a734448da853e93be4603b6bcb1072e68dc5bfe00b86"
       }
     },
     {
@@ -83,8 +83,8 @@
       "quality_note": "季節予報の平均気温とは同一要素ではないため、直接重ねません。",
       "manifest": {
         "path": "elements/202/manifest.json",
-        "bytes": 63187,
-        "sha256": "97863d74d443135dec8270977d6a08dd2589365777a3fc4482cbd29fa40a4d00"
+        "bytes": 63335,
+        "sha256": "a09244c79ad2fde8314f150a8f4a78ade9760ebcdd3c716042a1fcf7b34be45e"
       }
     },
     {
@@ -106,8 +106,8 @@
       "quality_note": "監査時LOOCVは1.06℃。他の気温要素より不確実性に注意してください。季節予報の平均気温とは直接対応しません。",
       "manifest": {
         "path": "elements/203/manifest.json",
-        "bytes": 63268,
-        "sha256": "b0c2c56ba966cf55eecfa2157524a7eb8e3612f29bfbb516d20e192d63e3dc2f"
+        "bytes": 63416,
+        "sha256": "5dadfc8c2b20100ed146db2a38c1f7e15de72cc1258b4c82f6dc20c46cf4a5af"
       }
     },
     {
@@ -129,8 +129,8 @@
       "quality_note": "季節予報は地域平均の3階級確率であり、この1km値へ加算しません。",
       "manifest": {
         "path": "elements/101/manifest.json",
-        "bytes": 62565,
-        "sha256": "2ff452f713406c39d94f3b8bd11e003bf9df40beac4f7da4d8f1e17bb41065d3"
+        "bytes": 62710,
+        "sha256": "71bd55ce40d1471c968de798c71fb50a1d1fc0764a458b8a8ec74e56b79d2f88"
       }
     },
     {
@@ -152,8 +152,8 @@
       "quality_note": "3か月予報には日照時間の直接対応商品がないため、1か月予報だけを重ねます。",
       "manifest": {
         "path": "elements/401/manifest.json",
-        "bytes": 62676,
-        "sha256": "95b8dad87edff73b4533c1b82bdd4bf31aa685d2c0697178a208911fbcfc3425"
+        "bytes": 62824,
+        "sha256": "9197825cc33619a22b498dcb491dd087f77188272a317a3ed64e27888f70d643"
       }
     },
     {
@@ -175,8 +175,8 @@
       "quality_note": "雪の観測地点が疎な地域では独自内挿の不確実性が大きくなります。季節予報の降雪量とは直接対応しません。",
       "manifest": {
         "path": "elements/501/manifest.json",
-        "bytes": 63293,
-        "sha256": "9060df88e1952214e9d72fc34dd1bc58ee50c59acb63b56f4ffce932d60b6900"
+        "bytes": 63435,
+        "sha256": "4746e2eaa5d79052f1a92867866ae5daa1ab3af4b9e76bb856b621d96938d7d4"
       }
     },
     {
@@ -198,8 +198,8 @@
       "quality_note": "雪の観測地点が疎な地域では独自IDW内挿の不確実性が大きくなります。0は欠測ではなく有効値です。",
       "manifest": {
         "path": "elements/503/manifest.json",
-        "bytes": 62574,
-        "sha256": "ff7a6f2af1dfc53ebb3dce7c7c3ceb9f00a56a5a1693f2a4af90f88f2961abb5"
+        "bytes": 62719,
+        "sha256": "9d522d705c39ef7a9f7064bdbf1bac59cb244b32eeb594b3ad252e101c7a940c"
       }
     },
     {
@@ -221,8 +221,8 @@
       "quality_note": "年値はありません。画面側で12か月から合成しません。対応する季節予報要素もありません。",
       "manifest": {
         "path": "elements/610/manifest.json",
-        "bytes": 60100,
-        "sha256": "7da0e7ed0a53fbbfcce2a486676e0e80bca6967ab47bb5d096b1b0ff9c2b9588"
+        "bytes": 60248,
+        "sha256": "d859039b2696fe33118df0e7fa7ca2c11ed8748bb3e653accd2e5092731d6cae"
       }
     }
   ],
@@ -1643,164 +1643,164 @@
       "sha256": "517170e6a09cfeb1743ebf1e2846b3a62e70b4d8bcc9f5f8a87126ccc5cfb969"
     },
     "elements/101/manifest.json": {
-      "bytes": 62565,
-      "sha256": "2ff452f713406c39d94f3b8bd11e003bf9df40beac4f7da4d8f1e17bb41065d3"
+      "bytes": 62710,
+      "sha256": "71bd55ce40d1471c968de798c71fb50a1d1fc0764a458b8a8ec74e56b79d2f88"
     },
     "elements/101/rasters/precip_1991_2020_m01.webp": {
-      "bytes": 28520,
-      "sha256": "323d388380f8fc27aaf90e1c60b30f01f70a1a03e3d94c32b4e1e03ff59a767b"
+      "bytes": 29648,
+      "sha256": "8e0791150c28a0657da7ae10d918b431db3afe0ba9d53a7aa8aa500fb6eedab4"
     },
     "elements/101/rasters/precip_1991_2020_m02.webp": {
-      "bytes": 26072,
-      "sha256": "3fb46fe55ff503b61c9f7678bfae6080756be082ac9e54bcfb96be2845c390bc"
+      "bytes": 26696,
+      "sha256": "6b0b8ec40a02204f4f01816be2f2161a9320e496170d74dc26f8670b1736f695"
     },
     "elements/101/rasters/precip_1991_2020_m03.webp": {
-      "bytes": 25148,
-      "sha256": "b312c166ab888a2872c9a247075f6198056ac52218922f98f2d87419de6ee53a"
+      "bytes": 25554,
+      "sha256": "32b688ddb3028c50c42f095b8f171abb92a5a520c5b7027fd97d941ec225cdbb"
     },
     "elements/101/rasters/precip_1991_2020_m04.webp": {
-      "bytes": 25602,
-      "sha256": "71a87d37069b26f306d694ff60ad354b0a8f86d4a6e250fa295168e33f9c7a30"
+      "bytes": 26274,
+      "sha256": "948b9355c9cca1526a8b2acea6ebfd827685861903fd51421b4fe303de61df12"
     },
     "elements/101/rasters/precip_1991_2020_m05.webp": {
-      "bytes": 25172,
-      "sha256": "edb212b3cdce6503409271a4b6d992a5c48184ecb623142f3afa7368110b656f"
+      "bytes": 25834,
+      "sha256": "a4c581096c639172cd7adf3dc903557999b11c1de8dcf2697f740adfed20f914"
     },
     "elements/101/rasters/precip_1991_2020_m06.webp": {
-      "bytes": 25026,
-      "sha256": "0178ad1210007f7dd8b7d035a6856843b4e4bcda98b15237dced77122d02bd77"
+      "bytes": 25436,
+      "sha256": "6b215a39cb64229e794547fca0f3833bdfae433bccb0e57e07d570f955a51494"
     },
     "elements/101/rasters/precip_1991_2020_m07.webp": {
-      "bytes": 25822,
-      "sha256": "0a7d51e099760721ba47d4627947698a36478f4b138cbe26aa1a2f3b98b76190"
+      "bytes": 27274,
+      "sha256": "dde2fcc75d7e77364612dd1a92e57ebe56dabc3a48d5c3d38438ec09996ec8c0"
     },
     "elements/101/rasters/precip_1991_2020_m08.webp": {
-      "bytes": 27058,
-      "sha256": "ccebe51b4aec52a48a5e4cc48e115102745dbbeee58471af5ee5aea0c16feb35"
+      "bytes": 28014,
+      "sha256": "2b20b1c3d70200a906ab13650b2fa505536e57f607a5259a642e0f0ced3bc655"
     },
     "elements/101/rasters/precip_1991_2020_m09.webp": {
-      "bytes": 26728,
-      "sha256": "8268ecfd7736d637b7ce78fbf8307c93b815dfb7f49cb20b9b693bfebfffde4b"
+      "bytes": 27164,
+      "sha256": "ba08e5004cbb0cb0aa4a2f2b7a922e821bddb007f01654488f5f6e8d62df999a"
     },
     "elements/101/rasters/precip_1991_2020_m10.webp": {
-      "bytes": 23760,
-      "sha256": "ffe6ff16a855f7f506c6effb983751a1f7a1034a868b036f2e35309e5c253415"
+      "bytes": 24850,
+      "sha256": "375f58f852c9bbb808cd207bfdd3dcac645c05572609ee2527c98a3e77995d4a"
     },
     "elements/101/rasters/precip_1991_2020_m11.webp": {
-      "bytes": 26448,
-      "sha256": "48d032633b8835627374cf3b27c208a77336c17c0baebb8bebc9c8b41f3d2e17"
+      "bytes": 26858,
+      "sha256": "57c89a94a41f78508eb7b7c944e0f0749e9d63d3cb5455ded88a49e74887987b"
     },
     "elements/101/rasters/precip_1991_2020_m12.webp": {
-      "bytes": 28544,
-      "sha256": "fc983fb1550097d4fface9db306b188281e9e2124087ee9c75416f8749948a10"
+      "bytes": 29560,
+      "sha256": "1f29b733921b51a3ce26b19aaff588bc30365c7a008e516faf203990984caa5b"
     },
     "elements/101/rasters/precip_1991_2020_m13.webp": {
-      "bytes": 31228,
-      "sha256": "20d1a30bff400744157f4444e00ceebcb33c389a8f927e5b52605c7b54eea460"
+      "bytes": 32504,
+      "sha256": "9f52aeb2dc0fb3f81023fc2c901814484e58a488f39a34d9aa174921b9d8190f"
     },
     "elements/101/rasters/precip_1996_2025_m01.webp": {
-      "bytes": 28436,
-      "sha256": "ab8ef1091a31ef3d71d8903ae166dc37b40f7fa23498e2764a7052eeb8703863"
+      "bytes": 29560,
+      "sha256": "6d19a2d4a1aefae5772cb4c7ae94d70fe36926717880e34ad0f212be9f09444b"
     },
     "elements/101/rasters/precip_1996_2025_m02.webp": {
-      "bytes": 26488,
-      "sha256": "0e54c81cd9cd0c8ee79b1e382e005ac2711c86885c823c8a95c4cb1dc42b203f"
+      "bytes": 26724,
+      "sha256": "5daa5ff575b166576ac2f227fb01e09e61a41312d3b2108b454a2d78842e6e69"
     },
     "elements/101/rasters/precip_1996_2025_m03.webp": {
-      "bytes": 25466,
-      "sha256": "cbfe543a9394d3e231695488f2ea2c66a518cc3faceb357749a111f9b5941709"
+      "bytes": 25948,
+      "sha256": "7e48cd0f629f4621f99d4f7344fd152e6c0c426b67ad0633a840eceac3622b1d"
     },
     "elements/101/rasters/precip_1996_2025_m04.webp": {
-      "bytes": 25494,
-      "sha256": "57a256d1d372f0eaf9ca675c625d0e10a69b8f91227195dc6b1ccb72e633add3"
+      "bytes": 26222,
+      "sha256": "b43c7d4f4d0b173704e18602ef7cbd391c1082f0cb734fb61e98fb681718a22c"
     },
     "elements/101/rasters/precip_1996_2025_m05.webp": {
-      "bytes": 25366,
-      "sha256": "f9cbf211803ba86ccd0dfd2e4d3ad67f6b87a165cefe524bdfd5e36c582204d5"
+      "bytes": 26292,
+      "sha256": "8fef74d7c3eca421885d41e6439ff598f32f125dd503d2265d3b6cf536c4b777"
     },
     "elements/101/rasters/precip_1996_2025_m06.webp": {
-      "bytes": 25846,
-      "sha256": "2fc33b7f6ae2ccfcc9734ff1e69ec688da8eb03162c7d4afa72b5d0f37974d12"
+      "bytes": 25988,
+      "sha256": "ecf49d3027c810b0cc833dfb1a7d62e022cb7afbe174a3125c738181326548aa"
     },
     "elements/101/rasters/precip_1996_2025_m07.webp": {
-      "bytes": 26368,
-      "sha256": "2f59d72b91bffb3061140ad796986ed3607024c9e0e9edf4556e99254e9d1467"
+      "bytes": 27554,
+      "sha256": "9eca56fe409d4110f349819a8d5786021703688915b4654e167eca916502514f"
     },
     "elements/101/rasters/precip_1996_2025_m08.webp": {
-      "bytes": 27148,
-      "sha256": "674120e1237d5b61fd7c94889597aa00ecbe5be5de4832d717ab46ccb2eee9b2"
+      "bytes": 28010,
+      "sha256": "483973ce7059d2e67520e511d7a010bf6cd35ab25f10ea071d0680322a9b0c70"
     },
     "elements/101/rasters/precip_1996_2025_m09.webp": {
-      "bytes": 26580,
-      "sha256": "d737918833b117d9c0b49a9a811ff8b97daeb9f6d61e9dfe5810fae24bbb83f2"
+      "bytes": 27212,
+      "sha256": "ef58e69ef255051fc9e929c1870df1fb4329cdf52e16a72db82760f930cc1d1c"
     },
     "elements/101/rasters/precip_1996_2025_m10.webp": {
-      "bytes": 23408,
-      "sha256": "cb4dd4fc14ff91b5aa2f796e50366c0f6dbb1f88a7424bd6f5301928103867bc"
+      "bytes": 24554,
+      "sha256": "3382010a9ba71a9d2f9cce06a798a08a11faa56cf36e18e131047fcf89e03d87"
     },
     "elements/101/rasters/precip_1996_2025_m11.webp": {
-      "bytes": 26172,
-      "sha256": "72f132c8dc2e0411232842c92d35d05f72570fdf72eac246593fde2e41b9d249"
+      "bytes": 26664,
+      "sha256": "c092081eafaa882f339667ec59873c21e15ee567f17913636fe57b1224d994db"
     },
     "elements/101/rasters/precip_1996_2025_m12.webp": {
-      "bytes": 28430,
-      "sha256": "6486a92dab7594a74c1b76de6638cdf355a5c567f09b08f7e2b92dc93f363b3c"
+      "bytes": 29482,
+      "sha256": "4d8fb2222bf7237bb0b7a84383ef13b2a388d2962efc183d491ba518fadbf764"
     },
     "elements/101/rasters/precip_1996_2025_m13.webp": {
-      "bytes": 31340,
-      "sha256": "d1cc787dea4f33529c4279e07d0747c8678ead81ae9a43eb709b871319de1ed0"
+      "bytes": 32516,
+      "sha256": "b9aeac97f1d333f44f31e2f89821adf275cfd57ba38719592e94be3986f08893"
     },
     "elements/101/rasters/precip_difference_m01.webp": {
-      "bytes": 13644,
-      "sha256": "34dc6357a607e873233fc697315828e772e4d6dd3ba3c397f1bea68a0962908d"
+      "bytes": 13788,
+      "sha256": "98db209e7be6388e5960719224d9cb35f348a826d3bd91a4b0b76b3dbcdb91b3"
     },
     "elements/101/rasters/precip_difference_m02.webp": {
-      "bytes": 13406,
-      "sha256": "d252c405f8e9892beae56d5d98239d735295dce1548565f74bd0009521065737"
+      "bytes": 13520,
+      "sha256": "c77f5c620c05a756bb4f184a9f520a379491bdb9364f8596ece0025f53fe6cfc"
     },
     "elements/101/rasters/precip_difference_m03.webp": {
-      "bytes": 13894,
-      "sha256": "bc6d7f96eba81641f665bfa0c85e9d59687b9c78f6d794dc685a71f14c491fe7"
+      "bytes": 14506,
+      "sha256": "a900910d188ea894c592790d8930a57666cfce9716cf1a8523c884bfa4a91d10"
     },
     "elements/101/rasters/precip_difference_m04.webp": {
-      "bytes": 13958,
-      "sha256": "e0406023e19f08ec33a4cb4559e0393d1d813f9e0c83233714e3751bff832268"
+      "bytes": 14612,
+      "sha256": "399ba479c96df3cd1a902f1a1354aa3e42a55c78ad0b95977497e36730dad55f"
     },
     "elements/101/rasters/precip_difference_m05.webp": {
-      "bytes": 15654,
-      "sha256": "865f7f298b9caefcc22bfe61903d9e06e3836b8aead9ae06379674dc5adf94ad"
+      "bytes": 16070,
+      "sha256": "3f40c1e6b402e2a0cba8b58a6acceb505bd0b932f29b5e33c347f4d6a8b53b23"
     },
     "elements/101/rasters/precip_difference_m06.webp": {
-      "bytes": 15730,
-      "sha256": "8c941c0ddfa3a8880b4467d77b9c34f05e8c498bd7bfe3035ba4b2cc509441af"
+      "bytes": 16204,
+      "sha256": "9e26abff00e3bce36606fd6c3aa401afc9ca0c2abe8b51de899078f779d020ba"
     },
     "elements/101/rasters/precip_difference_m07.webp": {
-      "bytes": 16306,
-      "sha256": "e71c9fc2ce1e4fcfe8dd60b6ca543e334e7dbfe4248b5e89f1798cc90b3decd7"
+      "bytes": 16838,
+      "sha256": "d85ffa88cf6ad2f07a4695025299d0b9df314850c5d1972be597f73376a9da2d"
     },
     "elements/101/rasters/precip_difference_m08.webp": {
-      "bytes": 17636,
-      "sha256": "8755abb6e66f391ca177b7e2e9ac274fd37899868940d5b7d71612ad21fbad48"
+      "bytes": 18474,
+      "sha256": "c41199d3454f2088d1060d7b4ae24c82dadf287615d68dc8839646fa4dd6620c"
     },
     "elements/101/rasters/precip_difference_m09.webp": {
-      "bytes": 15640,
-      "sha256": "838538143ab88a50cf0ddcaaec0ae2dd4935937b7800bbe10adbec817428210b"
+      "bytes": 16274,
+      "sha256": "a760d9db95103a0acd6f21eb9b0fc0ee448c0046506e55d63c6d5baae27ffd30"
     },
     "elements/101/rasters/precip_difference_m10.webp": {
-      "bytes": 14338,
-      "sha256": "6a9523e4eb769056603c89e81316b079fe49ddbbcf087dd91b9696b0ab4579b2"
+      "bytes": 14972,
+      "sha256": "75740be5af50b695b97509170a3408ffc7d326de85359018a7d5f1e4c2491414"
     },
     "elements/101/rasters/precip_difference_m11.webp": {
-      "bytes": 14206,
-      "sha256": "356f2ee073ff00f3a71a0dd9f466d749de4c378448354a53f20a78b04b3d9de9"
+      "bytes": 14792,
+      "sha256": "1445fc9829494f502d6e851077eedb0afbd088d2a895635afda7fab7c583b57e"
     },
     "elements/101/rasters/precip_difference_m12.webp": {
-      "bytes": 14716,
-      "sha256": "83469acecd3b0c52cc8287a3b3e7ab97f130a73daf89b52ad9733780a486ebb7"
+      "bytes": 15334,
+      "sha256": "7ad2885df6da2f94e87da705108efd03b9d31093afdef777b9319f9aefa794cf"
     },
     "elements/101/rasters/precip_difference_m13.webp": {
-      "bytes": 28238,
-      "sha256": "bfc7871e04ae6a97d43497baf5ae7382bb4b05a89e16ca269b116310ae9cbff3"
+      "bytes": 28968,
+      "sha256": "30b8aa4524e411eb0f5d03e98da2563b1be40e2ea59e6e75ba04ab2a85da8154"
     },
     "elements/202/chunks/mesh_3036.bin": {
       "bytes": 92,
@@ -2507,164 +2507,164 @@
       "sha256": "6e3f0d557c2e0fb9f41bef24b06b0755a8e4031a3e6bda9004c917f84522c735"
     },
     "elements/202/manifest.json": {
-      "bytes": 63187,
-      "sha256": "97863d74d443135dec8270977d6a08dd2589365777a3fc4482cbd29fa40a4d00"
+      "bytes": 63335,
+      "sha256": "a09244c79ad2fde8314f150a8f4a78ade9760ebcdd3c716042a1fcf7b34be45e"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m01.webp": {
-      "bytes": 59674,
-      "sha256": "b60f13a520c8a6b2344dfcc438037068d71803c421fa996fb80f649a6bb38231"
+      "bytes": 67586,
+      "sha256": "112bf5c60a2198554111c82f425e169f568042f82632bf0301bb8dd448f87ad0"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m02.webp": {
-      "bytes": 54194,
-      "sha256": "ab82525920e1c2ae55d1c687c7c2af12f033e23d9c47884eab4e52682f0ba7cf"
+      "bytes": 59738,
+      "sha256": "daf026d079f461e47a0808c376fca5ed9e462410f1ebb787b4b756e8f131cfeb"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m03.webp": {
-      "bytes": 47880,
-      "sha256": "9633351ec1f56296f7ae0b2257bd83bb914299ecba2d653fc9d394ce8c0aad1a"
+      "bytes": 51936,
+      "sha256": "a0dc0748bf6f47f30c18d849d1d6491038cf5044d17e7e962254b7307ebf398b"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m04.webp": {
-      "bytes": 38650,
-      "sha256": "79f3eb1864eefafd771c5b78c6d39382f6733d2cc0d4866a0f23b002dbf796b9"
+      "bytes": 42032,
+      "sha256": "70da3b4941dc844274958cf8b147261035c332ca454aa5e29ba55b639f8fc2b4"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m05.webp": {
-      "bytes": 36592,
-      "sha256": "1d2f8a9e5ee6978de8d185816eb167dfae6073438be842d11a53daec8382fc8a"
+      "bytes": 39368,
+      "sha256": "73ce144fdcc5e11a7a7a547f7f9b4f583e5faada50050536a47429725787a5c9"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m06.webp": {
-      "bytes": 37310,
-      "sha256": "d1389ca4ca75b1f8a185df68336e387d4f4be532ab74bf331cbca61e7f40f1c4"
+      "bytes": 40156,
+      "sha256": "b938508cc3271ec3c0e14cd11bad1e1fd359c1a82b3d4b1e39b49509a9f9c05f"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m07.webp": {
-      "bytes": 39716,
-      "sha256": "d849ba86f1529c15e35e3ffb276674f251e05d03349d27025caca020675c1069"
+      "bytes": 42868,
+      "sha256": "376b80ec4ae50c9825f63e89f139e308bd71e30f3245d021b9db6528a12480fa"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m08.webp": {
-      "bytes": 36848,
-      "sha256": "72e7a5633b95b0bb28c5e581f0d42bd2ee60220877c942b911cfb0e2635ab2d2"
+      "bytes": 39856,
+      "sha256": "4ac724ef8a7b20cf4a5622bfa1c0a26b07a413a92bb668aa74472b3bdfc84327"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m09.webp": {
-      "bytes": 44180,
-      "sha256": "e178fc25f896c0de9ab1bc3f4ed0ad5d0a0d120c9daac4e4e1bb8b28cbd7bda4"
+      "bytes": 47962,
+      "sha256": "fe03cb4b2473adb128dd508aff1608e7911aa9a7a8bd2831778bf53d8b2f6b15"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m10.webp": {
-      "bytes": 49000,
-      "sha256": "15a5480accab45e8ee21879de7393f91f38b20ffc9f7f1726a8b00a0193b249b"
+      "bytes": 53558,
+      "sha256": "81578dce855679dfd3c657618346a85058516c3b81f7234ef024eb9e6ab58bc6"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m11.webp": {
-      "bytes": 51964,
-      "sha256": "8ff798a14bd099fd0cf71a74ff822298640e2f53d6c3ebba42a5ff615f2cb65f"
+      "bytes": 57396,
+      "sha256": "045cc91a9a9467d9ba23a465b9c73853cf75a255635d2304e93deb4d4e5cf2b9"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m12.webp": {
-      "bytes": 58028,
-      "sha256": "3198eab24e6afbe35819733dda10915f422675fea28f06798070aede93e978fd"
+      "bytes": 64220,
+      "sha256": "e3ab741d4da785bb2a896c137a6ebda4a78fe73ad700dfd0e8854b5c59874585"
     },
     "elements/202/rasters/tmaxmean_1991_2020_m13.webp": {
-      "bytes": 42800,
-      "sha256": "6ac14da519dcba61c46b789b721d17e8022424e5e60bbd33cadf0eb0d44daff8"
+      "bytes": 46158,
+      "sha256": "d859586a215618d18a7b1dd2d6bc8cc7ef29fe23e0670787de4241495093ad59"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m01.webp": {
-      "bytes": 59602,
-      "sha256": "e095257d4e8dfb714ba0c3028e001c655ba56ae791e6bed0ab004980ee0197be"
+      "bytes": 67612,
+      "sha256": "b4dd6cdb590f45f142e479fe63489d8f8c8ef67c7073071826aa9f1820b65b26"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m02.webp": {
-      "bytes": 53322,
-      "sha256": "7128b848ecee1daa8c326f987d250ab9df048041a9b66588a2ece8db6cb6b13c"
+      "bytes": 58590,
+      "sha256": "7a08f5d043fb12f9babf130869c3571aadf9726a8ad5dd3a0664708d1b313834"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m03.webp": {
-      "bytes": 46330,
-      "sha256": "d81803d3c12df62377c46dcb1b7501938e625ef1fd11fb0277a68d0e0dd8193c"
+      "bytes": 50176,
+      "sha256": "1189b846430da0d66924f5dbc21b2e7abc8a6e1db91f2e2d1d79ae453a592782"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m04.webp": {
-      "bytes": 37136,
-      "sha256": "8ad0eebe765af6dc519b212a8f585a028a6a22afa62c68405c8c421155f50a9e"
+      "bytes": 39922,
+      "sha256": "8378877b8c3a49479bf5e491d406204e49b578c5433c3b97790e1279c293aec5"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m05.webp": {
-      "bytes": 37056,
-      "sha256": "68dd6c3eceb7dacb9e77d2272b50f2ae6400c651be9ba5b7190a0d2b7e2bc5b1"
+      "bytes": 39678,
+      "sha256": "ac26ca959526e7187a8394ee7fada04e20dafb2c132b2a4650c3d22ee06fc9bc"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m06.webp": {
-      "bytes": 37680,
-      "sha256": "53cfd19c2b0fc400e76701caafde7eee383fd6605480c7a194b53836955b5ed1"
+      "bytes": 40546,
+      "sha256": "050d2d9523d3931c2b8ee45c6240ed6a68bbbd53d0026b800c1c8eba3e1b039d"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m07.webp": {
-      "bytes": 40304,
-      "sha256": "9ce8576904a990b4784442041831d9f0414491d2d8fc67e696b2fe1c7d0a2c38"
+      "bytes": 43614,
+      "sha256": "acfa94e3c27ede66f35c6dfaabca84856a12a3174b7cc75dbf8598b76460ae7c"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m08.webp": {
-      "bytes": 35006,
-      "sha256": "bbad723e5ee4da2cb12b7a46c5ba64d6b66fb5703a9a14567a4713f97671ff20"
+      "bytes": 37678,
+      "sha256": "796316b45858ecbb20cd80950f9fd434d8ed3fa16ecfb988f28c94c2b33a94ed"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m09.webp": {
-      "bytes": 43222,
-      "sha256": "e22c48ba8643e40433d31c794829495028925d09e0ef2b998c9515080ea30c9f"
+      "bytes": 47536,
+      "sha256": "c704db1cf980ab6bf0596823039de0bc642f4fd0276bd9f083ef1aa3bb914501"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m10.webp": {
-      "bytes": 48468,
-      "sha256": "031c715c44a4337de61f4d29bef41abb56e5340aac3ff24920340bd96b1fe34d"
+      "bytes": 52970,
+      "sha256": "bbd1dd4f981285875a291e7963232b93c23bfb34278cf68f0970c2da47c97e94"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m11.webp": {
-      "bytes": 51846,
-      "sha256": "49d316875f29ddba042befb46c6c3fafca5de7b4a76dfe9688671ea2ba10cce1"
+      "bytes": 57222,
+      "sha256": "5c6d2abb3094d2e0d6b1403650f042c15130c33bfec23d6a29ec53abb3cf9819"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m12.webp": {
-      "bytes": 58554,
-      "sha256": "58b53fbe9d578dacc05e85c9da3e013c192fad6bb822fc67e4b682831e29f34e"
+      "bytes": 64648,
+      "sha256": "15466f4aa28dec1f36833d66ad661cce683918c59b12e9d5448e3e97bd7dfdec"
     },
     "elements/202/rasters/tmaxmean_1996_2025_m13.webp": {
-      "bytes": 41740,
-      "sha256": "9759af5603f59aca4d033f9e4b5091664d236e2dc96979001996c164c61a17d4"
+      "bytes": 45436,
+      "sha256": "df482ef4608de7feee3f6847f265356f4db6a7ad4a4932bcc488edfd0c8846a7"
     },
     "elements/202/rasters/tmaxmean_difference_m01.webp": {
-      "bytes": 27482,
-      "sha256": "83bdfa078b5535507ad7d3fb3051b38d64fd146c282167dd28e556f3c515856f"
+      "bytes": 29466,
+      "sha256": "86df453527f96edab3b778a9536541badfd5a719014aae594fe3c3ac8ab5b1bb"
     },
     "elements/202/rasters/tmaxmean_difference_m02.webp": {
-      "bytes": 27810,
-      "sha256": "12a86a528f4240bdde6b55cfacb506e50cd310d9ae7e7fb6fd7d35f76dbcba70"
+      "bytes": 29672,
+      "sha256": "8b0e28c4fd67086883e92f9503fb30770ae6c3fcee2f64e233ab34a00459c1ff"
     },
     "elements/202/rasters/tmaxmean_difference_m03.webp": {
-      "bytes": 23548,
-      "sha256": "7bd389b6624cb52474fdf0a7b6406d20970068ea6fabe0a7175d172b82297202"
+      "bytes": 24520,
+      "sha256": "5f1122f893594e202b81889a2bb2cf92a67e04769da07283155724c9b829ae2c"
     },
     "elements/202/rasters/tmaxmean_difference_m04.webp": {
-      "bytes": 28950,
-      "sha256": "56854cca4f6f1a068e9da2d082b2c450fdca15eb1c60f8e1fb3e21be1bed2dd2"
+      "bytes": 31294,
+      "sha256": "5396b6d1b6d3c2352fbe9e3426a09a0a0009c2f2f2547ba5bc6bc87e5247d3eb"
     },
     "elements/202/rasters/tmaxmean_difference_m05.webp": {
-      "bytes": 32746,
-      "sha256": "7d168deb2923fed6404a0578d668d79dc4f60eed72601295b6048e79b2826186"
+      "bytes": 34660,
+      "sha256": "88e0f17eb8d4c81359e803a961a9a75894b929bbf0f3f32728de8a744b9e4600"
     },
     "elements/202/rasters/tmaxmean_difference_m06.webp": {
-      "bytes": 23356,
-      "sha256": "40ad712d5c3d051faa4f470bab9833662e419275afd53e43d89cc1d6feb89fbb"
+      "bytes": 24906,
+      "sha256": "663ad50ae15999f751f95058c0ccdb3b6edfce61926b617cc706baef27a5c91e"
     },
     "elements/202/rasters/tmaxmean_difference_m07.webp": {
-      "bytes": 26186,
-      "sha256": "edab8f34bd4159b96d86c26914ab50df6b3af46ce0056685b72fabc0d81dffeb"
+      "bytes": 27708,
+      "sha256": "71901fb6e8f41c9de12630600bfb9191561eec99b4f9bdb9cce52bb5765397bd"
     },
     "elements/202/rasters/tmaxmean_difference_m08.webp": {
-      "bytes": 26492,
-      "sha256": "dc15b815340fe5cc1b3739be45e53c3c3aefe54498386ebe4bd97842e20e2fbe"
+      "bytes": 28740,
+      "sha256": "780df5bbd0745ef5d8db600e242e1333096c0cdf29a9bad7ce33b72a6f064f5a"
     },
     "elements/202/rasters/tmaxmean_difference_m09.webp": {
-      "bytes": 21212,
-      "sha256": "c23eaabf65f178dd38fbea4acb3abc70287bd170a3970ab97a33d60718ae3063"
+      "bytes": 21906,
+      "sha256": "6655f1d08b6745a2d34089e95ac3576dfe8ffaf3bdddb86dbf3537fea0384e32"
     },
     "elements/202/rasters/tmaxmean_difference_m10.webp": {
-      "bytes": 22118,
-      "sha256": "52663a6c279f63cd83d0d0a6ad774a029398f3284206b7c93a6a406ff4542c5f"
+      "bytes": 23276,
+      "sha256": "c80f7e1332cbdc564714ce3ad01a7235d80cc3d5cdcbacf54e2e2cc5071163b2"
     },
     "elements/202/rasters/tmaxmean_difference_m11.webp": {
-      "bytes": 28970,
-      "sha256": "f9d76e4ee080ba754893cfe416ede7f24e3cb89c58fb844b81e8165809153334"
+      "bytes": 30214,
+      "sha256": "68ebff2354392d8af303a7061f5e1eff00ee0e936c657a92ea316476e37c5caa"
     },
     "elements/202/rasters/tmaxmean_difference_m12.webp": {
-      "bytes": 28712,
-      "sha256": "e6cc00c1a35ed7d0f50b4c2ce5ee8447209170d18e6765d0c03805d8c5649c20"
+      "bytes": 30400,
+      "sha256": "4f980f6a08484b5d6a7cd2feb430084892c7643a0f4f378ac0ba1273de73342f"
     },
     "elements/202/rasters/tmaxmean_difference_m13.webp": {
-      "bytes": 24520,
-      "sha256": "6fe2535db0faab36dcb0db6d808c5379d02b19f10d2433211f6d2731af539b2c"
+      "bytes": 27304,
+      "sha256": "8c9af6a4597ffe3740a6eee31bd1c5bb9003aa5ee354c813d4762e08f629be8b"
     },
     "elements/203/chunks/mesh_3036.bin": {
       "bytes": 92,
@@ -3371,164 +3371,164 @@
       "sha256": "ae202c0b7c9880a9a72338ecd224605be2b6481942bd5fdc10df8578b70f8ba3"
     },
     "elements/203/manifest.json": {
-      "bytes": 63268,
-      "sha256": "b0c2c56ba966cf55eecfa2157524a7eb8e3612f29bfbb516d20e192d63e3dc2f"
+      "bytes": 63416,
+      "sha256": "5dadfc8c2b20100ed146db2a38c1f7e15de72cc1258b4c82f6dc20c46cf4a5af"
     },
     "elements/203/rasters/tminmean_1991_2020_m01.webp": {
-      "bytes": 69370,
-      "sha256": "bc1a18acf32a53baa2b8e98d3699341ae56aa1ddbb45209d6dfec7484c3d9b2a"
+      "bytes": 78720,
+      "sha256": "7648033e3d6e601d503eefea1593f3449f3244f0396dbd3fe53e7ffab338df37"
     },
     "elements/203/rasters/tminmean_1991_2020_m02.webp": {
-      "bytes": 68826,
-      "sha256": "9b963c516fc2ccd0ce88a920b4be402b1113a45bddb7a15156bbb5f266292161"
+      "bytes": 78064,
+      "sha256": "e119d2ec022d7666a2e69064215cfaccb308acf1671676bb329888b8faa2b728"
     },
     "elements/203/rasters/tminmean_1991_2020_m03.webp": {
-      "bytes": 64074,
-      "sha256": "6e35edaa1f527c5a12c8713496063021859338c43eece67c817109e4beef1d6b"
+      "bytes": 72602,
+      "sha256": "dc237f1eef5f8d90824224f5ceaa15bf3c0286ee5150ce358440117dcad387db"
     },
     "elements/203/rasters/tminmean_1991_2020_m04.webp": {
-      "bytes": 57168,
-      "sha256": "4b90141e9e2c9d3652a128090c2aad2737ae70468a541098457b43e3249d39de"
+      "bytes": 63238,
+      "sha256": "bf10013ef0e5d52134456c9c4749f236c166ca6343b21fd8cbbefdaa9c1368ef"
     },
     "elements/203/rasters/tminmean_1991_2020_m05.webp": {
-      "bytes": 53790,
-      "sha256": "53dfce1b98b0f7b4d2a74bdfe9c55ebcba9d46c075dd761c726a735385da74d1"
+      "bytes": 59614,
+      "sha256": "66e014dd6f2fac783ab0dd60cbbc7c6ed87dc7e8196d2216404bfebfee632463"
     },
     "elements/203/rasters/tminmean_1991_2020_m06.webp": {
-      "bytes": 47624,
-      "sha256": "f6033b04b8901573b3f2934122aadc682e14b8e76282cfcd922bb0564a1bbb5e"
+      "bytes": 52118,
+      "sha256": "4a14f615a8b22637e0e99cf20f5488ddc51569216a637c8a6e7604ea9f67ef09"
     },
     "elements/203/rasters/tminmean_1991_2020_m07.webp": {
-      "bytes": 43886,
-      "sha256": "3e7b9540cf6dbd20a8b961a3fef3151b03c61d41c67b29469cda19fa4adb70a6"
+      "bytes": 49572,
+      "sha256": "72fb77f95f4ac34dad4ac165019b0ee18b56164331bc5d3310fae6f7dc14a409"
     },
     "elements/203/rasters/tminmean_1991_2020_m08.webp": {
-      "bytes": 51412,
-      "sha256": "efdef7eceb058972bdca782eea19130bce56160edfdb502ffaaf99b00cb9dd89"
+      "bytes": 57308,
+      "sha256": "83a33368b07465862dd65aa3a9c918119f9eca0bea16fb750b23a1842a653ee2"
     },
     "elements/203/rasters/tminmean_1991_2020_m09.webp": {
-      "bytes": 56440,
-      "sha256": "0802e63d3d1bf092c6e4bc057a114858027eb3aeda07f06135ece08d0af3d728"
+      "bytes": 62136,
+      "sha256": "e4fd765a5021e62935774772fd27d7e2a267a18893cc1d530af3c23781780486"
     },
     "elements/203/rasters/tminmean_1991_2020_m10.webp": {
-      "bytes": 61006,
-      "sha256": "a2a46c587166f76e7dc07e3c6e1f3203d71212bcdb7171e05c3d21369373068f"
+      "bytes": 68438,
+      "sha256": "fd7026773e021ad05829c3da18b8312cd5fea55f68103566f1fdf1b1338408d5"
     },
     "elements/203/rasters/tminmean_1991_2020_m11.webp": {
-      "bytes": 63546,
-      "sha256": "1350cdd43ddba27439eb3b1081e4884d8909d656202f4750ccb7a4c868a3270c"
+      "bytes": 71858,
+      "sha256": "f1bc08bff008ab8badbbadcf9bcd0cce4e31f59f03c062c267662603e933eec3"
     },
     "elements/203/rasters/tminmean_1991_2020_m12.webp": {
-      "bytes": 66182,
-      "sha256": "f3a2741839847b687021205ec38081193edd693f49bd6fd4562dfce06a414ed4"
+      "bytes": 75040,
+      "sha256": "db04a3bb857c00e53b21838250fa91eaf8fa92a9f2f8d9dc41f8493a2ab23130"
     },
     "elements/203/rasters/tminmean_1991_2020_m13.webp": {
-      "bytes": 59014,
-      "sha256": "91815373715e0331205644a65e2fc7e877f5338c6968f29d9ffe9128bd1b4ea8"
+      "bytes": 65240,
+      "sha256": "08a13cad2b1decb663d02b5d175fc04f2e208174f0b62cb895654a82f273fd35"
     },
     "elements/203/rasters/tminmean_1996_2025_m01.webp": {
-      "bytes": 71224,
-      "sha256": "ed82c4b17c90d38d818a465776a527f15ee302845df4272034453d691260361a"
+      "bytes": 80676,
+      "sha256": "a892499844d4471590b9458d90587f59afc248b5290eb969fa9a2e01c44decac"
     },
     "elements/203/rasters/tminmean_1996_2025_m02.webp": {
-      "bytes": 69864,
-      "sha256": "51428273642da5c64f183b5cce618c1a0e077c74ba262b882f7d44d654602145"
+      "bytes": 79292,
+      "sha256": "9213f48ad9f8c23b6321d5f42661253cc65c25f11e8b9ac1ee62c9226e6450bb"
     },
     "elements/203/rasters/tminmean_1996_2025_m03.webp": {
-      "bytes": 65066,
-      "sha256": "34483e2b965664a9c3956f23e4e3dce5b451471301daa6db6914302e2ba2d568"
+      "bytes": 73996,
+      "sha256": "5dedd650bd42c40b9450b6675a43941e20231cd81c9e452c6c42774e809fed56"
     },
     "elements/203/rasters/tminmean_1996_2025_m04.webp": {
-      "bytes": 58442,
-      "sha256": "6a88d80e3cea7367ab60690493842b427d54caf373bfbb8f2d721d4527fa98e4"
+      "bytes": 64806,
+      "sha256": "3b31ff0d16e9402f27ee4f7aba70fcaf26da7b7389c6369e54611bf4806c2de0"
     },
     "elements/203/rasters/tminmean_1996_2025_m05.webp": {
-      "bytes": 54934,
-      "sha256": "9a2ac222cd67a2be266feed2a6f0cae8d9be5f3f30df3db76f505aa796550b54"
+      "bytes": 60906,
+      "sha256": "dc7e70de2185bf7c08147aa288a2ff8cefae5eb3623aa064215bea136e133bfd"
     },
     "elements/203/rasters/tminmean_1996_2025_m06.webp": {
-      "bytes": 48526,
-      "sha256": "d5b9dc9a177ee7c7e01b0588462d1b0b985c78c1e55db93f883dc099a53f7b48"
+      "bytes": 53396,
+      "sha256": "8f7f47efec11a9f8396aafefa2c97f397243d9326ef8dfca95d445d6ede4ffaa"
     },
     "elements/203/rasters/tminmean_1996_2025_m07.webp": {
-      "bytes": 44740,
-      "sha256": "497ae14a2c4b27237ff75df622d35bbbf3e754e30381d6022ecdd885b1477f2f"
+      "bytes": 49612,
+      "sha256": "249ab68dd8cacd404dcc18e637a504ab44b6da8b76b4e6bd8734252a7c74300b"
     },
     "elements/203/rasters/tminmean_1996_2025_m08.webp": {
-      "bytes": 53198,
-      "sha256": "84930a5b4b943046127dc348fb419bb17604a0900e594089ce37340405e12827"
+      "bytes": 59044,
+      "sha256": "db802e6dd998fccc21ddc878722198bf11bafd698110a83d14634f2426a65c87"
     },
     "elements/203/rasters/tminmean_1996_2025_m09.webp": {
-      "bytes": 57806,
-      "sha256": "26643e099fc963b20381f6b07dd19a5ac5142849f6ec0cae13c6bdfc5409c4ae"
+      "bytes": 63592,
+      "sha256": "14770c60adb901c7b281739188f252cd83824c61fa375c2a54623ec3f1113536"
     },
     "elements/203/rasters/tminmean_1996_2025_m10.webp": {
-      "bytes": 62476,
-      "sha256": "a7156dde22704b6466468a5ceae9ff1302443fa5804da8f1e5be61bfe1e888ad"
+      "bytes": 70266,
+      "sha256": "029f6e5dd9604941a50d2a07ee1ab87de16a4ed501646488dd946c75da24b894"
     },
     "elements/203/rasters/tminmean_1996_2025_m11.webp": {
-      "bytes": 65220,
-      "sha256": "9fc3afa223c02721d48aef3920b26979f68daa9588f4c1555713d4a321ec6968"
+      "bytes": 74052,
+      "sha256": "84c6da818d12938b7e4bd8c7020e836b238a7b4b60bfe3c46dadac61497225d6"
     },
     "elements/203/rasters/tminmean_1996_2025_m12.webp": {
-      "bytes": 67694,
-      "sha256": "6cf98a5dfbdb5192cba371a66aac199970534652080b7afe45557cc71d4e5b62"
+      "bytes": 76846,
+      "sha256": "cf45a56f701f046250372e575a8119ba50b75a254a6f5341da43e3ec063ff437"
     },
     "elements/203/rasters/tminmean_1996_2025_m13.webp": {
-      "bytes": 59792,
-      "sha256": "dcd79309a708b3111a90a1d4cf677c051579401d9a1e53d6b01746b0ccbf9b27"
+      "bytes": 66426,
+      "sha256": "3b3a5672cf2b5e4ac752dafc4d10d33a2910b5e466e8c3efd20a2529cbbe9d77"
     },
     "elements/203/rasters/tminmean_difference_m01.webp": {
-      "bytes": 30226,
-      "sha256": "f2b6c17d6edde00f380c6dbbf5c975528764ae8b87a93bf3fcdedf1556218302"
+      "bytes": 32956,
+      "sha256": "3d0c5b1cfbb18bc83c7365b17230bb2fc9f81f5f3d480aef3d6c2f9c3bb41fde"
     },
     "elements/203/rasters/tminmean_difference_m02.webp": {
-      "bytes": 28526,
-      "sha256": "29754739622561feef6e178fa51fabd9114978cc6a50fd5440fe9780f7156f03"
+      "bytes": 29848,
+      "sha256": "e6228b8e969616358c8a31fcfd78eaff3afbc15d61f852b19d7e0ddbf2e3f6b1"
     },
     "elements/203/rasters/tminmean_difference_m03.webp": {
-      "bytes": 32688,
-      "sha256": "1bb51b67a34f92b334a72588a3bcaf161f7c80d9cd2c39efa1f4db1541153bec"
+      "bytes": 35088,
+      "sha256": "b0fb018175e3751027e63d37564d5277222410a51498bae6305b1127ffee45d4"
     },
     "elements/203/rasters/tminmean_difference_m04.webp": {
-      "bytes": 32090,
-      "sha256": "9c2b59d487e67e7b839f1f389e350ef8db0ca85ea10829b75b78a79d0b4fee8b"
+      "bytes": 34754,
+      "sha256": "acde31a13d079ed3d38faf6f254121137fb687b329d2d161003dd3ea9e88ddc7"
     },
     "elements/203/rasters/tminmean_difference_m05.webp": {
-      "bytes": 28482,
-      "sha256": "832558fe93ac4841df2c553b22abfdea88a2a9744b351ad2477e04e78bd9e678"
+      "bytes": 29264,
+      "sha256": "927f7b95ce89863f3057b195f3b506184861b6490a782bf5e7923b1bccb2fad8"
     },
     "elements/203/rasters/tminmean_difference_m06.webp": {
-      "bytes": 31148,
-      "sha256": "1c04c31cee01b06049612c960a8f8a9e6bbbb44040b2146831eaedd0b2702315"
+      "bytes": 33784,
+      "sha256": "5d7e8f00f4ebef1cbb510e763dc1c8771422e50a2082a0905c28e49445b4917a"
     },
     "elements/203/rasters/tminmean_difference_m07.webp": {
-      "bytes": 26372,
-      "sha256": "92732eca060dc02859b2efaf5939500563c8400ffde2b09ca29b52cc5b58e33d"
+      "bytes": 28080,
+      "sha256": "68b9f985011f3c81ce98391d463124d245e0989ed4214897eb74a644153ae7b5"
     },
     "elements/203/rasters/tminmean_difference_m08.webp": {
-      "bytes": 25758,
-      "sha256": "82efdac3f0ca08481c2afb4a004c9219a2f5fc04f95ace8c318b57073e32ba5d"
+      "bytes": 28158,
+      "sha256": "038499308f9f2027866a13d7ac4d75c6629d86542d6da1dc00973a9ca43d0b7c"
     },
     "elements/203/rasters/tminmean_difference_m09.webp": {
-      "bytes": 24324,
-      "sha256": "237049d6a38493f9c33254c09d4a50187679a8c9342962b4b71c64f59a8b6609"
+      "bytes": 25576,
+      "sha256": "afdb6f4fe436b6ff80983027d6e69690fed45ae2501c2b2c43706a1c560193f0"
     },
     "elements/203/rasters/tminmean_difference_m10.webp": {
-      "bytes": 26970,
-      "sha256": "9558503080c56b5821547593c1a7e724666db0fa9c201e4f22fbe63772693644"
+      "bytes": 29120,
+      "sha256": "4a0ff36bd94099ad60b3527e6d86fd699ade6834bb7715265aaf1535dacd9801"
     },
     "elements/203/rasters/tminmean_difference_m11.webp": {
-      "bytes": 34414,
-      "sha256": "157300714c97a1cc181ec04c307cb2b94f1741ba4c608f3b53fc4ee13b03717c"
+      "bytes": 35758,
+      "sha256": "8addda2d52e472fffc33637e36d9269829f0224700e0e2d177893f612a333f3d"
     },
     "elements/203/rasters/tminmean_difference_m12.webp": {
-      "bytes": 26854,
-      "sha256": "65f14cd48e90d234ed0c35beb9badde98ccf18d49dbdbed8354f8779fcd5e98b"
+      "bytes": 29314,
+      "sha256": "702ae751e8dc6975a9608bc8a1fc60552a101670fdbe342abd26f68e63a3b447"
     },
     "elements/203/rasters/tminmean_difference_m13.webp": {
-      "bytes": 32260,
-      "sha256": "e42f082c09ccbc25d1fbd008e096114d7d1a499ad5d37e9b11562bb23a219096"
+      "bytes": 32680,
+      "sha256": "38160c02d7a03d74a6ceb55146636bce3871bdfc9c0ad2bddc9bf03cf1cf46a8"
     },
     "elements/401/chunks/mesh_3036.bin": {
       "bytes": 144,
@@ -4235,164 +4235,164 @@
       "sha256": "772bbd42337b67abc7299b737f6197c37a9c8bc20a27a7d2103b3433690f0ee9"
     },
     "elements/401/manifest.json": {
-      "bytes": 62676,
-      "sha256": "95b8dad87edff73b4533c1b82bdd4bf31aa685d2c0697178a208911fbcfc3425"
+      "bytes": 62824,
+      "sha256": "9197825cc33619a22b498dcb491dd087f77188272a317a3ed64e27888f70d643"
     },
     "elements/401/rasters/sunshine_1991_2020_m01.webp": {
-      "bytes": 27742,
-      "sha256": "e555d2030b6184c7ab643ea4209229b282644b8a89fb81a95564f0f5dca2e3d1"
+      "bytes": 28624,
+      "sha256": "30a22ec8a3f32b37f76e56876881e7ffed89298a1a79db40320a85758310e4aa"
     },
     "elements/401/rasters/sunshine_1991_2020_m02.webp": {
-      "bytes": 24040,
-      "sha256": "dcde748be1c3a8b3e3ee8dd42ec5c6db1447401dbdc772d8c0969a1aeac9945d"
+      "bytes": 24796,
+      "sha256": "5e5263adc79b288c96225a6c07c81711a171aab34227af0932b6164c70f5f1bd"
     },
     "elements/401/rasters/sunshine_1991_2020_m03.webp": {
-      "bytes": 23142,
-      "sha256": "7a045a2e2415e78c795dba67abaa6b723ec868001d66ba6943bc7836819457ad"
+      "bytes": 23912,
+      "sha256": "b8e9f1b0b8013d8382cad72d23d0bcfe122c38279299ac4a47103e0439b310c3"
     },
     "elements/401/rasters/sunshine_1991_2020_m04.webp": {
-      "bytes": 21194,
-      "sha256": "f3a4d0cca974891ee3e0aa24c9920a68241d8d9b0a412fbc6f3258e9af0497c1"
+      "bytes": 21928,
+      "sha256": "c0a8dc7494d69e5b4f650fce208c28344e374e3b69b0f97ffef33eb34074d3c4"
     },
     "elements/401/rasters/sunshine_1991_2020_m05.webp": {
-      "bytes": 22132,
-      "sha256": "c70bcc187e96e8ad43623510557f093a3a97fb0c9d40d970eaf9124f119d1fe1"
+      "bytes": 22906,
+      "sha256": "dcfbc1daea8859999a768532d9f643842df09bcccc18cdcc370bbfe0be20bd58"
     },
     "elements/401/rasters/sunshine_1991_2020_m06.webp": {
-      "bytes": 23706,
-      "sha256": "9b57b114438db1428609139541325e45657bcff09092a86f33377e50418d3245"
+      "bytes": 24634,
+      "sha256": "8da995eae431dbf672ad9a67e2917b5f1c95baaf92e4a17deec786c81d3a6fbb"
     },
     "elements/401/rasters/sunshine_1991_2020_m07.webp": {
-      "bytes": 25384,
-      "sha256": "ada156ec18529c7e780c526e4f71e4ea843e7e3edf417abbaba10c786bc539a1"
+      "bytes": 26196,
+      "sha256": "4e279ca8add75c55f5cdd5ab2cedb1c683a1bf57765866c06979167e02d3c17d"
     },
     "elements/401/rasters/sunshine_1991_2020_m08.webp": {
-      "bytes": 25532,
-      "sha256": "1ef0143e9433389171da704cd5a261f03ec26e4a702ea19eb955bffe8af6001e"
+      "bytes": 25970,
+      "sha256": "bba0a25d114f48b4e15e7d9dded1c818bad549423b39c26b138e0676dda8a1a7"
     },
     "elements/401/rasters/sunshine_1991_2020_m09.webp": {
-      "bytes": 22450,
-      "sha256": "9303e2c186917172a72c01d5d38ea2cee4a8ccfbbd9c25d9155faf0ef30b3637"
+      "bytes": 23332,
+      "sha256": "fb32214e063de87f68c71810c5be2dade722a8075c22a08b330782c095d97c3e"
     },
     "elements/401/rasters/sunshine_1991_2020_m10.webp": {
-      "bytes": 22544,
-      "sha256": "6e4f485771d0b9f532071d00e48fe0c65e709b026811b920ced0cc035bdb9744"
+      "bytes": 23244,
+      "sha256": "0205a6de968158ed36d3f997ffd03ef719212f641f14e05d915eca69953ca92c"
     },
     "elements/401/rasters/sunshine_1991_2020_m11.webp": {
-      "bytes": 23990,
-      "sha256": "7a8e4ae50cd2ccf179e227651fb7396e9519cc9e130aab5261693e9c01df24b6"
+      "bytes": 24428,
+      "sha256": "e9af756c0ec67397f525c56651dfd9582c2df8211a240135766afeab4c86890a"
     },
     "elements/401/rasters/sunshine_1991_2020_m12.webp": {
-      "bytes": 27474,
-      "sha256": "f50ee5ae91a1075c97220f16472355fcd07a736ac827eeef31fe7a6067f5b68a"
+      "bytes": 28156,
+      "sha256": "f2d47c9d206413c37408d42fcbf8f53c6b06227037fe296ff3970586c72a542f"
     },
     "elements/401/rasters/sunshine_1991_2020_m13.webp": {
-      "bytes": 23900,
-      "sha256": "50c2e7f305f5b4eb6b4cd8ac678d4a75b42a976cc50e4ced31a80f28a1c283c0"
+      "bytes": 24668,
+      "sha256": "fcd825a26a5a06cf6925158be303c4c47bca52bd66f1b3b2fd23f24912bfcc50"
     },
     "elements/401/rasters/sunshine_1996_2025_m01.webp": {
-      "bytes": 27462,
-      "sha256": "32d6888680d4468460ff4c3567c3e81afec13a26650c3189d33b087920ea1977"
+      "bytes": 28328,
+      "sha256": "baf22e3d0b56a4b72ec5eac97336f9cde88a72a9882b52890b881c45b6bb6b5e"
     },
     "elements/401/rasters/sunshine_1996_2025_m02.webp": {
-      "bytes": 24964,
-      "sha256": "b52a62d27068cc6969974f27f5663166547b4322c7633a90a2236b96bb914bc4"
+      "bytes": 24878,
+      "sha256": "16789bfec1c1a0181959c1df698b22fe43c7042112d721239b5205d28e790e89"
     },
     "elements/401/rasters/sunshine_1996_2025_m03.webp": {
-      "bytes": 22638,
-      "sha256": "a2a1fbfae9b8f839f06feabf1991557eb7b22ff08622007bbb08302a3a792e45"
+      "bytes": 23224,
+      "sha256": "08a4ba8e0ec17279ecd7ed5d5d866371b3b65bb5bf10eda2e14bfc632895db2d"
     },
     "elements/401/rasters/sunshine_1996_2025_m04.webp": {
-      "bytes": 20888,
-      "sha256": "6dc5f511bbe345be4db5a23889fd431b098277f336d694ce99a3c8c6bcfa0da0"
+      "bytes": 21630,
+      "sha256": "db3eaa3b4628ca47bcd67e9b53ea5f89a790853962d60746fc8d6590c234d7a9"
     },
     "elements/401/rasters/sunshine_1996_2025_m05.webp": {
-      "bytes": 21474,
-      "sha256": "b70541f010b8ef2c4b7b7132af96f17fa77a9a69ba06281e82a67611fa5cbf61"
+      "bytes": 22024,
+      "sha256": "b88a82c1723926d06af23005ee84468e613feda5691b586509200b49e1bdac21"
     },
     "elements/401/rasters/sunshine_1996_2025_m06.webp": {
-      "bytes": 22042,
-      "sha256": "2d0ae69f8295a429deda33873badb459808282f91f546d76ceb755e50bd9cf94"
+      "bytes": 22808,
+      "sha256": "e4dabc1357083a576b4795ee2356c50cbecc413f41c16ab8f8af7b128989b86b"
     },
     "elements/401/rasters/sunshine_1996_2025_m07.webp": {
-      "bytes": 23834,
-      "sha256": "1c8e79a9582efb6f170fc4c99fc3f40a2e6a399299ff134af7a44f574ee66b73"
+      "bytes": 24578,
+      "sha256": "24aae03b24cc5b21cc0f1fb7d660805047382265a2ad46613cb088980b5bc190"
     },
     "elements/401/rasters/sunshine_1996_2025_m08.webp": {
-      "bytes": 25088,
-      "sha256": "d543bfdb2fecd075bf6434febe9b6243cb84589250e7579ab0e4139f63a22af1"
+      "bytes": 25600,
+      "sha256": "b75d2e4657fda98328525bfe278734154163fa57096a78d18c9875e6330d926d"
     },
     "elements/401/rasters/sunshine_1996_2025_m09.webp": {
-      "bytes": 22524,
-      "sha256": "51477aef790b681838406621f58c93ed8110735fc384fbeb9082da9d6e534435"
+      "bytes": 23076,
+      "sha256": "d44d0417c7f9556579e6329f18628e4cfcd92cb231569d6f9774c9eb0417f1d7"
     },
     "elements/401/rasters/sunshine_1996_2025_m10.webp": {
-      "bytes": 21586,
-      "sha256": "5f4b729947615129984c8305861e87b78c120b83dd37bf3bb8925edb77d8c895"
+      "bytes": 22274,
+      "sha256": "24e71cace251a8ba7a68b150055b4a4f7ab5da88bb33cfd2636eeae9f0b66d22"
     },
     "elements/401/rasters/sunshine_1996_2025_m11.webp": {
-      "bytes": 24290,
-      "sha256": "59c86c20046a0fb97a396e314514e33ed637f8591e14dcd31952dbf17e715e07"
+      "bytes": 24166,
+      "sha256": "e6e092dfae1c58d7e57f71d5bb968bfec4fc5b58ef5120bfc6cccad9a9e703bb"
     },
     "elements/401/rasters/sunshine_1996_2025_m12.webp": {
-      "bytes": 27138,
-      "sha256": "b4b201aa09f2fb743573f2710812deee14548af6da4f6bbcdfdc708aa20912ef"
+      "bytes": 27956,
+      "sha256": "ff8b8c952a8ccb1e7cab97df68300bfd55a2876c3c05f981c44c4f93cd9ef1ab"
     },
     "elements/401/rasters/sunshine_1996_2025_m13.webp": {
-      "bytes": 23464,
-      "sha256": "4ce6c0134aea7410b39ba82aa52fc0e65955132fec1392795f66a82733e4cd20"
+      "bytes": 24292,
+      "sha256": "168b1fb1ea47d78c8dc6abe5d25a7bcd576e198b37db0fe41c46bf184675ac1a"
     },
     "elements/401/rasters/sunshine_difference_m01.webp": {
-      "bytes": 18374,
-      "sha256": "16c9ad49a487373b5f4a83f9db10218c0d4b70f22e60f34217e6d2af85122f82"
+      "bytes": 19368,
+      "sha256": "82146bddc401fa483e8ef820e26e0aecd4caad3ac6c136b091f93602d7bb4267"
     },
     "elements/401/rasters/sunshine_difference_m02.webp": {
-      "bytes": 16470,
-      "sha256": "4b521491285889570a16b80f0c30a1e61f3575b2ee2269b469f5b420001ea7ba"
+      "bytes": 17016,
+      "sha256": "bf0abe14c18d7403b313f242b92b75fc8bb2f137b8c4d8977fa22e2f4d869586"
     },
     "elements/401/rasters/sunshine_difference_m03.webp": {
-      "bytes": 18400,
-      "sha256": "e79046a915815f258867f01e5a256608c6a232ea4cfccaf85e2392df7a037fc1"
+      "bytes": 18878,
+      "sha256": "2c16456af9b9335f483aa4f02bada2a795843610294caf0984b6fc729ed1a4e3"
     },
     "elements/401/rasters/sunshine_difference_m04.webp": {
-      "bytes": 20020,
-      "sha256": "6d231199ad90b252dd23d2495f28b80b1286b0257e35aba0b52dca2fc4be2040"
+      "bytes": 20202,
+      "sha256": "47ce901254c26cdc6d685eb8a18a29adb257dfdbc4ef491da905ac11875ac0cf"
     },
     "elements/401/rasters/sunshine_difference_m05.webp": {
-      "bytes": 20314,
-      "sha256": "bf1a42c18ce899e92ba92f9b0933aae7484d27d032d79808436af03935b35665"
+      "bytes": 21062,
+      "sha256": "e07d00bc4cac673ae10488e6cb3156aeb80d6243dc962277392c9ba142f59665"
     },
     "elements/401/rasters/sunshine_difference_m06.webp": {
-      "bytes": 19034,
-      "sha256": "ea386067c9a9a823161bf1578224596a2c4f47a31532702642747064f5511fe3"
+      "bytes": 19568,
+      "sha256": "01c94150505c133bc7de0a0185bf7fea6c42e5b484777b0c47450662a95078de"
     },
     "elements/401/rasters/sunshine_difference_m07.webp": {
-      "bytes": 19402,
-      "sha256": "6a8d41a96d15efee45a2864b04f305df3207c2cea35d300c4c4ef85242da12e6"
+      "bytes": 19994,
+      "sha256": "55b9d68a0d63796f06a74f02d85c219a19fd23115f29aa503c9c89d8a7df6dec"
     },
     "elements/401/rasters/sunshine_difference_m08.webp": {
-      "bytes": 20874,
-      "sha256": "38326e1de84c2265491634e688e0f9d152ee4e0562215a63cd0e2150e39973bc"
+      "bytes": 21674,
+      "sha256": "cb3e62abedbf4239d044d3a55c670c4b7bdaa41fa827f8e727ca6d66a502cf8d"
     },
     "elements/401/rasters/sunshine_difference_m09.webp": {
-      "bytes": 18676,
-      "sha256": "21a5ce83b4ad99484b2706917291593b7bc21c6b0d9410573b1142d2795cedc8"
+      "bytes": 19222,
+      "sha256": "f624fda9016e955de75990710ee71adb8552535fb6fa007ef8fba96203a6e7b1"
     },
     "elements/401/rasters/sunshine_difference_m10.webp": {
-      "bytes": 18072,
-      "sha256": "cb6201c939dfac2797f8aac38270e9a10f248713b61bcb4c54c400a434685725"
+      "bytes": 18554,
+      "sha256": "ef39569323b7d9b9a9ed498a82ca18b07bccfacde0dec409aa321988796608a0"
     },
     "elements/401/rasters/sunshine_difference_m11.webp": {
-      "bytes": 18596,
-      "sha256": "f4fc5302264563bf488a43b8db29c9433ec6e85e3f980d14c3e501ae89b22ee0"
+      "bytes": 19464,
+      "sha256": "87f46cf24cf46aea0cb11b73a54969a0669ad745a9fd2711c6530458884e57f0"
     },
     "elements/401/rasters/sunshine_difference_m12.webp": {
-      "bytes": 19302,
-      "sha256": "2dfc0e26b0101c8619377fed5f0ae24aa1f8075e59102761aabc146f555251a0"
+      "bytes": 19810,
+      "sha256": "a1a817206adbdb5ef8d6595ccada4495f233fff926b1e0f20b20d5010cf8f3f5"
     },
     "elements/401/rasters/sunshine_difference_m13.webp": {
-      "bytes": 23356,
-      "sha256": "6a26efc2f1acc70e6a98589d66f15266f6230a4e2408c51266e938c8965eacbb"
+      "bytes": 24148,
+      "sha256": "4873e0c03fb3053b171c10b4ec28dfcd1dd0f024e52c9b51859ee555810d196b"
     },
     "elements/501/chunks/mesh_3036.bin": {
       "bytes": 92,
@@ -5099,164 +5099,164 @@
       "sha256": "1bcb89b5249dcb6974f59817ae4abcf5a1a784688b60e1e34f2475d8e115f383"
     },
     "elements/501/manifest.json": {
-      "bytes": 63293,
-      "sha256": "9060df88e1952214e9d72fc34dd1bc58ee50c59acb63b56f4ffce932d60b6900"
+      "bytes": 63435,
+      "sha256": "4746e2eaa5d79052f1a92867866ae5daa1ab3af4b9e76bb856b621d96938d7d4"
     },
     "elements/501/rasters/snowdepth_1991_2020_m01.webp": {
-      "bytes": 28678,
-      "sha256": "26e901267f77ff00064f674a5bb350eea1c7975999a9d4bfef668ad8e5a7fac0"
+      "bytes": 29456,
+      "sha256": "e8e2809b47e59e3a19a7cb7f565c8d1f77822bc9b3c5266db2ff0f3dad0e933f"
     },
     "elements/501/rasters/snowdepth_1991_2020_m02.webp": {
-      "bytes": 29334,
-      "sha256": "b74e9041d59e8e1a5ecf9914a57e9fde3e97de73f950be65690bcacdbfb064c4"
+      "bytes": 30298,
+      "sha256": "6492a8e68f18d450a6c5cb097f73453b3168b073d7773b717bf629b21e7cac25"
     },
     "elements/501/rasters/snowdepth_1991_2020_m03.webp": {
-      "bytes": 30804,
-      "sha256": "6b7e668ef7941b4a1c67eea1ebb40360e8d79b007a2206d556aa837bea800699"
+      "bytes": 31676,
+      "sha256": "ef16a3a5fd1319153df8c017f1988e794f3209cf048916675e296da7280b59d3"
     },
     "elements/501/rasters/snowdepth_1991_2020_m04.webp": {
-      "bytes": 29328,
-      "sha256": "ef11f8bfd1998b536c5272ff76ced3e5dc515094963620fcfdd0027da1a6b408"
+      "bytes": 30302,
+      "sha256": "9bbf5ad2dc91c8b8c4d8014b80cdf35533c350c1c94d34deba20d7544bbc7af7"
     },
     "elements/501/rasters/snowdepth_1991_2020_m05.webp": {
-      "bytes": 14738,
-      "sha256": "6c2afe4408222da3fe411297d5fa024675f93952dcc24d2d0003adaa76a8004d"
+      "bytes": 14668,
+      "sha256": "7ca316fb2cc26a151daf719cd7b92f618be76573385f57fefa9b89c93f6e8fb8"
     },
     "elements/501/rasters/snowdepth_1991_2020_m06.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1991_2020_m07.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1991_2020_m08.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1991_2020_m09.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1991_2020_m10.webp": {
-      "bytes": 14644,
-      "sha256": "e23e1d009d23fd104ca3b17c0698d6dbdcdeefb89c554ec31921fd42f6376507"
+      "bytes": 14724,
+      "sha256": "8f2a200fa44a5c44cd5f86a32fbecabe1197059b5bf65f0e8116091c5abacd64"
     },
     "elements/501/rasters/snowdepth_1991_2020_m11.webp": {
-      "bytes": 20852,
-      "sha256": "b120fbbbe1cb1da2bb5430d02ab8d5d9b6907a6cab413dea21cdc04e0873aca8"
+      "bytes": 21038,
+      "sha256": "73e8aa901f41fa2033fceb4b0424be0824f59ac4f18b5f62c4a2cfa7077c4650"
     },
     "elements/501/rasters/snowdepth_1991_2020_m12.webp": {
-      "bytes": 25722,
-      "sha256": "824fd216661cbbe48433480b692dfbb6a18ce35169eaf3202f59ebf0e9feafc9"
+      "bytes": 26886,
+      "sha256": "6bc29ecdf181a607c751c3a4b4337920fdb3f1597e461aff9ba5cde96c2857ca"
     },
     "elements/501/rasters/snowdepth_1991_2020_m13.webp": {
-      "bytes": 23850,
-      "sha256": "ac6859fc8cd7c2760e01046d00284d7efe3a263a794cfbc8d083f80a3d7828e1"
+      "bytes": 24052,
+      "sha256": "bc1813543c6f90fdd99fbea27d953cc8af855711f4e1ffc6f2f29e7fc888928b"
     },
     "elements/501/rasters/snowdepth_1996_2025_m01.webp": {
-      "bytes": 28864,
-      "sha256": "1106a0040d91c996ee9c0bfd9802143ae5bd77e218353c70d573cd94e8013483"
+      "bytes": 29840,
+      "sha256": "0c093db87613067e1dd0fbba4c1e71c0a2b309374eeb12f25961e83a18cdb119"
     },
     "elements/501/rasters/snowdepth_1996_2025_m02.webp": {
-      "bytes": 29298,
-      "sha256": "f114317ea9d170a6deb031ba3a9d306c0fa120c126ac38828ea467a64c072aa0"
+      "bytes": 30178,
+      "sha256": "39608b18c77bba31f3575c7da08f29e38ae54d2039ec785c5b236a170fc3d279"
     },
     "elements/501/rasters/snowdepth_1996_2025_m03.webp": {
-      "bytes": 30798,
-      "sha256": "b64a4dda7873e447ded6bcffa1c6658d3b875ee813a293b63f5bbda4d4cdce2f"
+      "bytes": 31594,
+      "sha256": "69441d8157e187abeecc43641f70e5e6f7abd9b086303b6bd5a1717baf93ec8a"
     },
     "elements/501/rasters/snowdepth_1996_2025_m04.webp": {
-      "bytes": 29196,
-      "sha256": "b6f65147b14b7f7ff2f3c70eebb9c4da52ca0bf3b6eaf3c83e643e790fde178b"
+      "bytes": 30210,
+      "sha256": "78e26eca3176b90e28e8c2074a8d427a8c3de8c14c0d9cf92b5f038db4a860b9"
     },
     "elements/501/rasters/snowdepth_1996_2025_m05.webp": {
-      "bytes": 14064,
-      "sha256": "1359b190b6b1e5034b9a42ab52368c35908d7327a76c8b021671d48c510dec8d"
+      "bytes": 14018,
+      "sha256": "98bc7bc98f76b2fabee70b72af77b5a8d242a39d44e330bfdd0ef3d68c170893"
     },
     "elements/501/rasters/snowdepth_1996_2025_m06.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1996_2025_m07.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1996_2025_m08.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1996_2025_m09.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/501/rasters/snowdepth_1996_2025_m10.webp": {
-      "bytes": 14706,
-      "sha256": "c8594e510feeb4df7a735f4f088b3dd6e17b48ea47335640205ad4e6686a39bf"
+      "bytes": 14802,
+      "sha256": "88353cbc51e705429bff165f16165b57378d328233a369b284280f220e3e6f35"
     },
     "elements/501/rasters/snowdepth_1996_2025_m11.webp": {
-      "bytes": 21260,
-      "sha256": "68c38ad0909601789072ffebbc21e709ddeb2280a2454d0e83dcfc0bebc1b7bc"
+      "bytes": 21482,
+      "sha256": "57be4f864486788dafad91d5cbb1edde3cc6ed4f8f99690908547e9d3fb09438"
     },
     "elements/501/rasters/snowdepth_1996_2025_m12.webp": {
-      "bytes": 26278,
-      "sha256": "7088659b3d09f2e7c45381342d6762136f1c32019469ee500abb9a2aaab80fde"
+      "bytes": 27316,
+      "sha256": "47e8d1df8d0d69e91223378a06ebe2b38cfedc6114d4844e66c25accaaa79a23"
     },
     "elements/501/rasters/snowdepth_1996_2025_m13.webp": {
-      "bytes": 24042,
-      "sha256": "5691312a781810d240f5b829de1ad95cfda33b768a3cc36164a415a3c89be066"
+      "bytes": 24558,
+      "sha256": "1f02508ee7f3c7b09152b6f6eb7f0336c0df421853426d20331a4f6247ba6423"
     },
     "elements/501/rasters/snowdepth_difference_m01.webp": {
-      "bytes": 18454,
-      "sha256": "8e00b789440f1c08e2d0e1eba675497237eb3077f62473f5ca4fe016e4622398"
+      "bytes": 19272,
+      "sha256": "85cd2ed9741a6810d02fedca90a21793452fbbc65ede3ce9a0fa2efdd5a38121"
     },
     "elements/501/rasters/snowdepth_difference_m02.webp": {
-      "bytes": 19082,
-      "sha256": "e679117d8d3ea27d6deb2cd890de6dfe476ac882339e38bce055893acff8b2a8"
+      "bytes": 19910,
+      "sha256": "56a16ed402382829433aebdb77b9f247c571b29e2ef514f56426e77cc01318aa"
     },
     "elements/501/rasters/snowdepth_difference_m03.webp": {
-      "bytes": 18862,
-      "sha256": "87666e89aa92300105af38cec8bae5b45ac2b176a2af81844fc1eea186ea1119"
+      "bytes": 19580,
+      "sha256": "5a3c5a1f2c5d701444127c8937f5c984e5602d8c40d7e7c91a27e63d96f563d2"
     },
     "elements/501/rasters/snowdepth_difference_m04.webp": {
-      "bytes": 20116,
-      "sha256": "69482f45df43da94b7ac040258d2a2a86094d9bea7b30c424d8cf9cc5f8e1eca"
+      "bytes": 21084,
+      "sha256": "120210fd73e2e65c928a7674dd4d34d66e1280782513a753b6ba8b73f0875bdf"
     },
     "elements/501/rasters/snowdepth_difference_m05.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m06.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m07.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m08.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m09.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m10.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/501/rasters/snowdepth_difference_m11.webp": {
-      "bytes": 16824,
-      "sha256": "dab312d85ca1d3724957f7fae4cb276187ba5f0c564655930fadd6eb1c728ff8"
+      "bytes": 17722,
+      "sha256": "aaf408e0e5bc32d1ab5f116fbceb0e37b21bc2c3fc8b5180d49346d4ac0f0e50"
     },
     "elements/501/rasters/snowdepth_difference_m12.webp": {
-      "bytes": 17056,
-      "sha256": "f3d46bd2a099534264488b91eb4ec0431b6389079876db23b64199388d042db9"
+      "bytes": 17462,
+      "sha256": "8022bfc5fd247ed90afbddf5b38ab8b9b93b8733d22f8c6a35525f06cb936778"
     },
     "elements/501/rasters/snowdepth_difference_m13.webp": {
-      "bytes": 15104,
-      "sha256": "16ac742512e1bb3faef0568c86dbb1ec3914f3da641935694d3f07f8f73cc06f"
+      "bytes": 15230,
+      "sha256": "17b0d82e02513843c359bce4369a07ff642291780f640c3a1238ce1e99f480ef"
     },
     "elements/503/chunks/mesh_3036.bin": {
       "bytes": 144,
@@ -5963,164 +5963,164 @@
       "sha256": "52fff168f192de0b960f7363d8fdb4c2045d26541ae26121f94445525202a64a"
     },
     "elements/503/manifest.json": {
-      "bytes": 62574,
-      "sha256": "ff7a6f2af1dfc53ebb3dce7c7c3ceb9f00a56a5a1693f2a4af90f88f2961abb5"
+      "bytes": 62719,
+      "sha256": "9d522d705c39ef7a9f7064bdbf1bac59cb244b32eeb594b3ad252e101c7a940c"
     },
     "elements/503/rasters/snowfall_1991_2020_m01.webp": {
-      "bytes": 23998,
-      "sha256": "cb4d1507989ca5542566b899230507486d2747b1f8928cceeff5408782ff8ba6"
+      "bytes": 24800,
+      "sha256": "8a472a52534ef7cf439136a20834e1c82eb7425a2492912608b39a6491c1350d"
     },
     "elements/503/rasters/snowfall_1991_2020_m02.webp": {
-      "bytes": 23018,
-      "sha256": "6053101bfc9718aeca18cd988023775a5168f3e1fc0e0ca6c6bad5bf368672e8"
+      "bytes": 23504,
+      "sha256": "24ef08144a3e8e779434de271c3239f8b0e0787295b01952f637d9489a2e105a"
     },
     "elements/503/rasters/snowfall_1991_2020_m03.webp": {
-      "bytes": 22264,
-      "sha256": "a5571208be9aeccbaed4bb55d07869502309c8c9b89856c17a05582a06493bda"
+      "bytes": 22538,
+      "sha256": "fe5cf36bdb8b9e9ef56b2683963bcc632644b921c79cb59c0a61789713eb55f2"
     },
     "elements/503/rasters/snowfall_1991_2020_m04.webp": {
-      "bytes": 18620,
-      "sha256": "a741e4d43b19a51b2ed7b4d2980b10b1ef8a8c1dd2c09891900d8482c4fede3b"
+      "bytes": 18930,
+      "sha256": "9e58d61fc3bf63e42666e12f32049f68f5deec9b6145e8fd92abfda5d20649fb"
     },
     "elements/503/rasters/snowfall_1991_2020_m05.webp": {
-      "bytes": 14802,
-      "sha256": "b9a8c58dd467badfef57cd1a8d3bd34d865078307da4adadd1fde78126e245c9"
+      "bytes": 14722,
+      "sha256": "0906a3c29904345dc3ce514a1bee681f106863485539b965323807221274e8bd"
     },
     "elements/503/rasters/snowfall_1991_2020_m06.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1991_2020_m07.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1991_2020_m08.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1991_2020_m09.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1991_2020_m10.webp": {
-      "bytes": 14950,
-      "sha256": "ca6996676a24a0f9455dd80ef9bbd2aa178fe5d4a285f3c57ef66d2bb2c4083d"
+      "bytes": 15022,
+      "sha256": "51e5c0852baba6688c8c82e346836641ccd2dbf1d9350bbcb15741941bb8abd6"
     },
     "elements/503/rasters/snowfall_1991_2020_m11.webp": {
-      "bytes": 19516,
-      "sha256": "f915b68971f0c0cd30cc8dacda7714e070d74371e4abcaa0dfa5d64d65da7d6e"
+      "bytes": 19976,
+      "sha256": "dfd65d1860004b53df132830e547fa9970b97657f11d115f29ea856eaa94ecd8"
     },
     "elements/503/rasters/snowfall_1991_2020_m12.webp": {
-      "bytes": 22894,
-      "sha256": "b659d5d05ee34b3b8f4efd16823b2a6f0fdabc4fda2ecb2bd849c6cbc838db2e"
+      "bytes": 23414,
+      "sha256": "6ae3f0eb8c0f91d774a485261288c6dafa3b04d2b79920aa3ab67ea9a5e7828d"
     },
     "elements/503/rasters/snowfall_1991_2020_m13.webp": {
-      "bytes": 23434,
-      "sha256": "86ae8a7fadb0f4be9c73b095a47b2d221653adea6b10db6583d0c47da3559756"
+      "bytes": 24088,
+      "sha256": "bad6c134d2ce6ef54867e4f2a3b39ba0170a49d083e3a918ab68baf4c796620d"
     },
     "elements/503/rasters/snowfall_1996_2025_m01.webp": {
-      "bytes": 24114,
-      "sha256": "692716a477fe48b24f60c0af9408ad4d2a21cf642d34475909ca7b5ed9082584"
+      "bytes": 24298,
+      "sha256": "b685a8c21ce02b7371c9415a10dbfac76a9991d382fe72b037938a6c337d0f9d"
     },
     "elements/503/rasters/snowfall_1996_2025_m02.webp": {
-      "bytes": 22808,
-      "sha256": "430df6f2f1f0f1fd8b1b4c18fa2e6bf38b8cac02d375a8fdf2ffb73b253b5162"
+      "bytes": 23396,
+      "sha256": "d99ac42df432cc5dc9016e3feb3a26261d50f0ba6f8a3be151ed3371fc84e1f3"
     },
     "elements/503/rasters/snowfall_1996_2025_m03.webp": {
-      "bytes": 21218,
-      "sha256": "25bc18308692c2b6a76ee8bef7f8c0099ff92b37089ec350d2fa4d922aeb37d6"
+      "bytes": 21892,
+      "sha256": "00f7f043c49ac031e0172150e56fbf83d9060ee891ff3ab18a8cb7d35ea6c8ba"
     },
     "elements/503/rasters/snowfall_1996_2025_m04.webp": {
-      "bytes": 17908,
-      "sha256": "7f454da6d71aafd609d5aabc688b757969e55ac45971d3ed9ac176659fa19885"
+      "bytes": 18282,
+      "sha256": "7dd504dd523fec2035cfa59cb703fc2268be8f21c8622721516a1cb9a0e530a6"
     },
     "elements/503/rasters/snowfall_1996_2025_m05.webp": {
-      "bytes": 14120,
-      "sha256": "58bf84b9102109400aed8b997edc1e741b7228ed7961f1d8281b49d983ea6fd4"
+      "bytes": 14038,
+      "sha256": "43657ee8b113264896c950804fd0373eb9a5b0dae6711f07f591dfd0eb68fc98"
     },
     "elements/503/rasters/snowfall_1996_2025_m06.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1996_2025_m07.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1996_2025_m08.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1996_2025_m09.webp": {
-      "bytes": 13262,
-      "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+      "bytes": 13198,
+      "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
     },
     "elements/503/rasters/snowfall_1996_2025_m10.webp": {
-      "bytes": 14984,
-      "sha256": "bf1a80a20f8b75f6d30d5101e1eae69ce2c9a6b0c144f39d6e2d4149783dfd59"
+      "bytes": 15088,
+      "sha256": "a1ee5b5bb21e345c7ec6bb9244f6ce7123fff91580890942dd6b279260f8bf2e"
     },
     "elements/503/rasters/snowfall_1996_2025_m11.webp": {
-      "bytes": 19616,
-      "sha256": "f9ecbd37064120af9113c5ea9407e1724fea08ee2fb10ec475a9fe1e51ab31bd"
+      "bytes": 19850,
+      "sha256": "331b824bf4295a069e085db69839c8f9c6d3b1ec02f12bc5c208e72d2f3b0a04"
     },
     "elements/503/rasters/snowfall_1996_2025_m12.webp": {
-      "bytes": 22702,
-      "sha256": "da8c8ba83e3eca4b7cb7ca2fdfb836cf5bb8755a1ff035cad045be2428b9f036"
+      "bytes": 23224,
+      "sha256": "bb013535077f8f745072473f661981fa04b13fe3b5e3f6d0243e2a9c55b7f9ef"
     },
     "elements/503/rasters/snowfall_1996_2025_m13.webp": {
-      "bytes": 23456,
-      "sha256": "3214000344f7ed9f1df275fb043036ec537668e646a7e811f24cf98cd0457a96"
+      "bytes": 23990,
+      "sha256": "98bb7e4d392b40285188b7d6ef72e685344bf75c6b3e086fc1cb98cbec1bf4ec"
     },
     "elements/503/rasters/snowfall_difference_m01.webp": {
-      "bytes": 16964,
-      "sha256": "3cffb27435d9d20218bcd6e9adc5fdda6adbd22043ed45db5f0ad5da0dac5125"
+      "bytes": 17170,
+      "sha256": "8a45da925128495f877e0bbc1340e11abf1e7a8995cb1cc296638ce21891abb4"
     },
     "elements/503/rasters/snowfall_difference_m02.webp": {
-      "bytes": 16588,
-      "sha256": "bdf31269368d11466a65d3d9d86f529efd4160e220a68f18d320fd5a144b48ef"
+      "bytes": 16824,
+      "sha256": "39ba98ee3406b99eb9b207eea0b9badef7bbb9c8d2b9b2b3749df7f00c6ad294"
     },
     "elements/503/rasters/snowfall_difference_m03.webp": {
-      "bytes": 15620,
-      "sha256": "7ae5d3c3806d4ad420deae1ad9fab6265d3f213694df16c1e88754cac7bf5731"
+      "bytes": 16384,
+      "sha256": "5ccdf1145a618976215e475ee0199a0960c282002b2b71e91c7433a3bbed2820"
     },
     "elements/503/rasters/snowfall_difference_m04.webp": {
-      "bytes": 13808,
-      "sha256": "03a808dad4351177c617ad14eb2cf156f344c6d55688218ec19550d6f2a8960f"
+      "bytes": 13840,
+      "sha256": "5cea07fba2b02bce016fdc7d7f50966d6678b13d53c60e8e5e60985b39057e98"
     },
     "elements/503/rasters/snowfall_difference_m05.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m06.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m07.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m08.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m09.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m10.webp": {
-      "bytes": 13262,
-      "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+      "bytes": 13198,
+      "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
     },
     "elements/503/rasters/snowfall_difference_m11.webp": {
-      "bytes": 14048,
-      "sha256": "226dc39f013600a12c8b4849e792a73ec579b68b23ba41ef3316916461c3df46"
+      "bytes": 14054,
+      "sha256": "c6913d27a451e38730b50679ae4692e4ca9278e197df34990559e785cce916ee"
     },
     "elements/503/rasters/snowfall_difference_m12.webp": {
-      "bytes": 16218,
-      "sha256": "eaa7ae64c1d629502abc0108dd541276af2c86e60caa21feb16750571e52cd16"
+      "bytes": 16470,
+      "sha256": "2784c008da8af5fe9fcdf1057a523f0c0a6719f7d306c5a7a80785bfc85c60f4"
     },
     "elements/503/rasters/snowfall_difference_m13.webp": {
-      "bytes": 19136,
-      "sha256": "715786fc7775472b462fb94413e531f7d49109157e0c5c2834bb9955504decc2"
+      "bytes": 19614,
+      "sha256": "1145caaa231394efce60fbdc33c62c368dbea7060f3737fe9e0b80f77ba435b5"
     },
     "elements/610/chunks/mesh_3036.bin": {
       "bytes": 88,
@@ -6827,312 +6827,312 @@
       "sha256": "7c9a41aa027efa6eac93e6333cbe981a87474620f331640afd82caf8966469fb"
     },
     "elements/610/manifest.json": {
-      "bytes": 60100,
-      "sha256": "7da0e7ed0a53fbbfcce2a486676e0e80bca6967ab47bb5d096b1b0ff9c2b9588"
+      "bytes": 60248,
+      "sha256": "d859039b2696fe33118df0e7fa7ca2c11ed8748bb3e653accd2e5092731d6cae"
     },
     "elements/610/rasters/solar_1991_2020_m01.webp": {
-      "bytes": 19328,
-      "sha256": "ab5ab4a4b361ecf27ecb5e75f0f0d20ffec549f90ec2512cc87b0d33848c122a"
+      "bytes": 19216,
+      "sha256": "10f51dbce903b2670f58ab7341422c789e372fae0b3677b04758b72fe7c42ac4"
     },
     "elements/610/rasters/solar_1991_2020_m02.webp": {
-      "bytes": 18792,
-      "sha256": "193504a8ea3785ddf745415f8e0d72e38a13ee8cd0f858f945bb9526f2c0da02"
+      "bytes": 19004,
+      "sha256": "2772a297be1bba81f4398c58a5c41d589abb777c1f581d80ff397ef9e547a724"
     },
     "elements/610/rasters/solar_1991_2020_m03.webp": {
-      "bytes": 19404,
-      "sha256": "85d3ab34dee1b5c90225c01fcf4479b8161530ab40c6c130fcfc83a8bcb1671f"
+      "bytes": 19982,
+      "sha256": "b16fb2d29a068d48d549e755f98b58b912d91ec509a9e7ac7dd4dbbf18d209dc"
     },
     "elements/610/rasters/solar_1991_2020_m04.webp": {
-      "bytes": 16896,
-      "sha256": "8fee8e50262293272cededb5205967fe9b43493ce33131b034f25f90f9d15cc7"
+      "bytes": 17564,
+      "sha256": "2c458ee851777a1002e52b6edd05aa42602626af894bab94deed7936814a66e3"
     },
     "elements/610/rasters/solar_1991_2020_m05.webp": {
-      "bytes": 17734,
-      "sha256": "d4587c86b043eb2b120d6ccb086c13a0122c1546c7ff64c2eb346e8ed82cde31"
+      "bytes": 18434,
+      "sha256": "5854f4cacdca27feb13654ff8cf68644f27a09d925c3421136923a69af16ecd6"
     },
     "elements/610/rasters/solar_1991_2020_m06.webp": {
-      "bytes": 20614,
-      "sha256": "196cca3687647a0a1ab4f77135e7acbb0be152b61bca6f8be6acaf69b4001f8e"
+      "bytes": 21250,
+      "sha256": "6ce87f1d2c74d4bdda9649439a68ff52136dd334d05628a9af1d26bc09a9fa9e"
     },
     "elements/610/rasters/solar_1991_2020_m07.webp": {
-      "bytes": 21998,
-      "sha256": "c379a500394fb8274467bfea6d4b9fa5b757e4dc8df4f6b7c1b5e0250dc376a8"
+      "bytes": 21860,
+      "sha256": "b9c0adfa5332d7cc1b9112c1c13fed4079dabeaa03137eea39fa223229aa6bb8"
     },
     "elements/610/rasters/solar_1991_2020_m08.webp": {
-      "bytes": 21602,
-      "sha256": "1ae4f657f68c7e78ac2b402796bfe5cdb2976c83aba84dfe727b1369ce2ae5fb"
+      "bytes": 22172,
+      "sha256": "5ccbe1a8fdee370579111383bcf0ffbbf8b2876da0b94c37a2aa2192bc6a3b62"
     },
     "elements/610/rasters/solar_1991_2020_m09.webp": {
-      "bytes": 19460,
-      "sha256": "e342ce44b00514fd38741ad04213e1aa48434a810e07086de8900641f492d89b"
+      "bytes": 19890,
+      "sha256": "b49e1073bbfc3dc620eb9a8ced0612c63133e5c9f3da41fd27cbf12a64c270dd"
     },
     "elements/610/rasters/solar_1991_2020_m10.webp": {
-      "bytes": 18182,
-      "sha256": "bc7c077558770c1e54a164748f4c22b970e426f1357ea9d68bbd484a01371058"
+      "bytes": 18442,
+      "sha256": "f348c50b3cbe7f0bf5d3be7865b0e54a61770f063e435d4b3f357e705638d156"
     },
     "elements/610/rasters/solar_1991_2020_m11.webp": {
-      "bytes": 17842,
-      "sha256": "30a093ae99a1eb22c49e74d3889e0be79edc0b535782f5cac98595208f89583d"
+      "bytes": 18378,
+      "sha256": "f9a4af917f4bd3b8fa8180ada54933ab8bdc41470ca649bf458a0b50eb39fc57"
     },
     "elements/610/rasters/solar_1991_2020_m12.webp": {
-      "bytes": 19206,
-      "sha256": "322d6a6a5ec1b6e7898871d4d215660a9e64d081763ff99a6be2ff3199708ff0"
+      "bytes": 19680,
+      "sha256": "c5464555d74318559bedaed04a933b9f98cef87dc1ff00236d3e6907ae004b60"
     },
     "elements/610/rasters/solar_1996_2025_m01.webp": {
-      "bytes": 19380,
-      "sha256": "b2fe5a4d83f14c95a6f27e8d54a8197590066117471c096d201a42e03bb1c096"
+      "bytes": 19264,
+      "sha256": "dadcbb51b46321721b21ed5c2aaab9dea4de69377c2b5638c2d0dc72f59051b5"
     },
     "elements/610/rasters/solar_1996_2025_m02.webp": {
-      "bytes": 18682,
-      "sha256": "4532842d80f676e1b904fd40c04a966b6a6ac0df12be83007e5c3c2a01f0d596"
+      "bytes": 18876,
+      "sha256": "7c349686dc36ea9fb5d10e6c561273e53680936b433e0dc8b3b6af1832929683"
     },
     "elements/610/rasters/solar_1996_2025_m03.webp": {
-      "bytes": 18446,
-      "sha256": "0b132b43d36617a47ca04ce531abdefae6a860e30a403267b99cc31727fdb6d7"
+      "bytes": 19022,
+      "sha256": "a0cbe0983ce10734b9a24f3446b8e183154c7ef36a1a9b32ae1ec7880e4a136d"
     },
     "elements/610/rasters/solar_1996_2025_m04.webp": {
-      "bytes": 16164,
-      "sha256": "9b93ca82cbf7eba3223ae30ff43de12a0961b9381c77fe706ff7c35d471fc1d8"
+      "bytes": 16708,
+      "sha256": "1e9d205f1db0ea5d971668ee8955f7e3069ea2ac45612812171c51f34d1a45cd"
     },
     "elements/610/rasters/solar_1996_2025_m05.webp": {
-      "bytes": 18092,
-      "sha256": "6915f5c67032193eb4dbd0263d535f5e51ad3cef69a1e86bf1e5a034db1486fa"
+      "bytes": 18878,
+      "sha256": "f922b901668fc80dbd5654064a03fdf5c1f13b7496ba1650c21e9cc9042b6dbb"
     },
     "elements/610/rasters/solar_1996_2025_m06.webp": {
-      "bytes": 20386,
-      "sha256": "16960e6062ae3e06bf215b724f5fe15daee21d7bb2da9338bf743157a26a38ad"
+      "bytes": 20720,
+      "sha256": "ec2da885046940b8d2afaf55e82e2a9538ebce4b69363b5b8d09b8f03d5537db"
     },
     "elements/610/rasters/solar_1996_2025_m07.webp": {
-      "bytes": 21480,
-      "sha256": "8f84227eaff4eafea27cc976101613482dc936e0eca586d116dc8a9315788e44"
+      "bytes": 21312,
+      "sha256": "85de5dae4d98d4b5c3f06abe724e9b3f4baef6a007720c8033fe7544c2ae9b39"
     },
     "elements/610/rasters/solar_1996_2025_m08.webp": {
-      "bytes": 20704,
-      "sha256": "c890ee973e6cc681f48ecea38c948db66a3a37645a0b30a684580dcd2d360e16"
+      "bytes": 21314,
+      "sha256": "f7bd0d7ce14e8b5365d3c8b10ae64534a90f3ea17577eb716b96acdb7edb84e1"
     },
     "elements/610/rasters/solar_1996_2025_m09.webp": {
-      "bytes": 19370,
-      "sha256": "808e43822bf86485af1bcbffeb228e55777d501297ef76e6dbe7619c8c0e6da2"
+      "bytes": 19546,
+      "sha256": "f5542e79be4bc6e569d116e80f00d6ece491b054b1d02b926ca8cbf700ed4aae"
     },
     "elements/610/rasters/solar_1996_2025_m10.webp": {
-      "bytes": 17814,
-      "sha256": "2e44b36ca23ef5601527323652cf8c8ee431e86c23ab3848204694b5117e857c"
+      "bytes": 18344,
+      "sha256": "aee09b89eb18ca1cf6d7ea6fa3ede7f39582054bf494960a567452606c5e85b2"
     },
     "elements/610/rasters/solar_1996_2025_m11.webp": {
-      "bytes": 17856,
-      "sha256": "88fea32600b7288f67b421f4cbe42b52375bafd4192338b7604de565923b2d07"
+      "bytes": 18346,
+      "sha256": "2aed3aedc037032af4b03ef84d649a86928acf7cfa0ff3bd6ef367699225609c"
     },
     "elements/610/rasters/solar_1996_2025_m12.webp": {
-      "bytes": 19492,
-      "sha256": "9f985353dc6309be12a8d3aa0b74fafbc6bddcecde17f117907d12efaa2257f2"
+      "bytes": 19786,
+      "sha256": "c9e3e92a92fe9f5664b7caea8030590ad12619e7541454375ac0571437e7bb16"
     },
     "elements/610/rasters/solar_difference_m01.webp": {
-      "bytes": 23332,
-      "sha256": "b019434cff676ac74ab082e0deb865116e14f20e392360f28a743ba1403fcee5"
+      "bytes": 24812,
+      "sha256": "83d40ea302072841b479ad57d6c6d5d7ec1c8197e28240e3466cd5fdb8743868"
     },
     "elements/610/rasters/solar_difference_m02.webp": {
-      "bytes": 23952,
-      "sha256": "17d1761e9f4a4fa3238d2e99d77d60f8022ece5de1b6fcab075b745fc5423239"
+      "bytes": 25260,
+      "sha256": "0891a634eb9165def857d0f288f6b7d0862abcdb68cbc243a73a3fa646812f5c"
     },
     "elements/610/rasters/solar_difference_m03.webp": {
-      "bytes": 21414,
-      "sha256": "4b8721b48a67bcc9cf0615281714f50bfffef350819e0cfb2fa586894adea138"
+      "bytes": 22570,
+      "sha256": "faada6ab33098ec682194211edf6125065a69de8ebfd8dfc0007b74a9a03bcb7"
     },
     "elements/610/rasters/solar_difference_m04.webp": {
-      "bytes": 16818,
-      "sha256": "584db560f0acf2a5b5c804c7c95c53121e735b726d575f72f3e8f52011ff8e71"
+      "bytes": 17674,
+      "sha256": "fc048c05c9c6e3d75174646f1da202e7deb3f59e141e7ce3dc688f8ad48d126d"
     },
     "elements/610/rasters/solar_difference_m05.webp": {
-      "bytes": 21188,
-      "sha256": "c30afbc81fec11bb7d6372ad33395570eb8a1635a0a2588c88bcda8e944c7c1c"
+      "bytes": 21988,
+      "sha256": "4e4c076655b6d1ed4b7868741296f2ed72ed6a1b4ca81ca41e8cc34dc3bc05d4"
     },
     "elements/610/rasters/solar_difference_m06.webp": {
-      "bytes": 20896,
-      "sha256": "801b731661b6a590ef61f2518ae4ce2d5c4d2f4d2bc5ddcb6dabc74b2ac70133"
+      "bytes": 21258,
+      "sha256": "b403df7b6fd73e8f09f72ec7520b58d1c58d09d5c4a24a9720dea5cb86847b1d"
     },
     "elements/610/rasters/solar_difference_m07.webp": {
-      "bytes": 21594,
-      "sha256": "ec4bc126e0c62e967875d74245a172f444b36d768b0af952cd2170c3c5aaca8e"
+      "bytes": 21900,
+      "sha256": "a6b3e06bd8a35ebedda042190747189eefd6a5954c47e6cf77fbb0b37f60591f"
     },
     "elements/610/rasters/solar_difference_m08.webp": {
-      "bytes": 22564,
-      "sha256": "118a03c67d824cd900d3c2533fc3337d44bef0850beb85f312e9f5eb23837b23"
+      "bytes": 23504,
+      "sha256": "6d89859eacdafa6d4b268e77949baa2cb9e926ab8b457deb346d20025691a9b4"
     },
     "elements/610/rasters/solar_difference_m09.webp": {
-      "bytes": 22032,
-      "sha256": "fa8b2ed9dfda80b3f6e9c6e8bf5d3680483e485b23abc872800aee5107387aed"
+      "bytes": 23336,
+      "sha256": "ad14fe27e1c18be9b37d6fa231d01e59eacf5f3a8f442ff26c1488a351afe0dc"
     },
     "elements/610/rasters/solar_difference_m10.webp": {
-      "bytes": 24338,
-      "sha256": "0625e4a1780972240364512a4967d5eff04d9f689b1bd68c6f19013bc5cd849f"
+      "bytes": 25608,
+      "sha256": "681b11676255154fb6304ed557fc3d4faeaee84283859c9dff6a45491f983e05"
     },
     "elements/610/rasters/solar_difference_m11.webp": {
-      "bytes": 25182,
-      "sha256": "08498bd444c4ac7cd03d6840568275af6eeab09ab711cdbafd9a13ce85a44b38"
+      "bytes": 26400,
+      "sha256": "1643dad6479ae98b70f9d0649ea668f5b9d3d493de1e531ed5bbf2134677bd2a"
     },
     "elements/610/rasters/solar_difference_m12.webp": {
-      "bytes": 24944,
-      "sha256": "6b8e6c13444789d6c4a5661d87f2b8b26ab0a54b545d3b0258cf4dd4dfaab08f"
+      "bytes": 26146,
+      "sha256": "5ae9766a766bb3cbf761ce317f09592e8cf16b2b25d6a4df22a9542b57604a3a"
     },
     "manifest.json": {
-      "bytes": 64726,
-      "sha256": "5e32c3a63b78e4c862eb84eb76652ae5d8a6a3aff66389584c9e3e949e49bcfb"
+      "bytes": 64874,
+      "sha256": "4767fe8826378096cfb9a734448da853e93be4603b6bcb1072e68dc5bfe00b86"
     },
     "rasters/tmean_1991_2020_m01.webp": {
-      "bytes": 64356,
-      "sha256": "e8df5eba7c6bbc1fd2b0be7e54e527c2290608be448d30b61dc2366ea7e0af11"
+      "bytes": 72988,
+      "sha256": "1df7f02081ff492b6204a3998b4dda6c5764b0f25b4a163d7fd8370807df55b9"
     },
     "rasters/tmean_1991_2020_m02.webp": {
-      "bytes": 62344,
-      "sha256": "b8ded4a24c6ba0312cb63f663c6c8bef72851c6cfabd3f80e8c975710e18ef70"
+      "bytes": 70478,
+      "sha256": "69fb859ebc580f14ac0593d9c3e717d4f5f9857560aa4458c16af1a74f559236"
     },
     "rasters/tmean_1991_2020_m03.webp": {
-      "bytes": 56812,
-      "sha256": "935286af10728786f2ab6fedf6df2f0aca7f68e092b240eb9f378a418d36bf34"
+      "bytes": 62912,
+      "sha256": "acd0e5b51560e627da06fcbd0e84800bbc282fc023e62390af12f7030a30fa55"
     },
     "rasters/tmean_1991_2020_m04.webp": {
-      "bytes": 48572,
-      "sha256": "1c8a331469c3ee28238a715f25f9fe534c7ed82479544fb9b7000e1dc9e6cf4c"
+      "bytes": 52718,
+      "sha256": "56fd3df9f6f172c7e7730b8b697f2897b98c51d6b06bd90b7676e1a18ac9ecb1"
     },
     "rasters/tmean_1991_2020_m05.webp": {
-      "bytes": 39810,
-      "sha256": "271d085fb7e0d256d239f16d1d3c6c7a14f305ed8f4a5385269d5a812419a3a3"
+      "bytes": 43608,
+      "sha256": "253d71d876a35dc382c564d455d32434a1adc11ef38298dfc2821b6b43880f82"
     },
     "rasters/tmean_1991_2020_m06.webp": {
-      "bytes": 39818,
-      "sha256": "2a04dced8c8806a55cea18d9db94300cf69c82394926d50a1b74c83af1ba4294"
+      "bytes": 43698,
+      "sha256": "3e403af2c79b399110c49fc6fc7b9f58123876d72706bf34dad3ddfc3d1da703"
     },
     "rasters/tmean_1991_2020_m07.webp": {
-      "bytes": 38296,
-      "sha256": "f615409f7031afc1e82d5a55ecbb76a1fecd8ff5991585491eb4978222310a43"
+      "bytes": 41454,
+      "sha256": "1cc1e5b49fca6a2b753f840ad0660ca3a32eb4806b1f62be4e057e15a1da8a3d"
     },
     "rasters/tmean_1991_2020_m08.webp": {
-      "bytes": 45824,
-      "sha256": "4bb537aa27b2693bff9b58042d88cf2e2667565ee81dbe6a54a18b130f649b92"
+      "bytes": 50394,
+      "sha256": "fe71ff1a75dab9d08795354ba451be98af4234ce9cadd331bc3574a23d0472d2"
     },
     "rasters/tmean_1991_2020_m09.webp": {
-      "bytes": 52746,
-      "sha256": "9039958adda47153d97936f078ae95dbf877ec4b15b7bb81842d7e633e119873"
+      "bytes": 57840,
+      "sha256": "21e03e27ea268e19fa14a6328f646ba253377c3a6f52de00aa921d6f3d54eae0"
     },
     "rasters/tmean_1991_2020_m10.webp": {
-      "bytes": 57214,
-      "sha256": "4f3f16b2a4397ac15f4270dff6e2b2f7af5ad7d47fea0ff3095ca39769894286"
+      "bytes": 63678,
+      "sha256": "5b8c18e5c41824b3588ee02b32e3fdb05e40f235d779b9c92cdea90ca710a8a1"
     },
     "rasters/tmean_1991_2020_m11.webp": {
-      "bytes": 58504,
-      "sha256": "8ca81f99c15cfc1e876ef78046d475ac75d170d78648ab234fe9d93a78029d52"
+      "bytes": 64852,
+      "sha256": "618c6b7869f9099004395fac0498ba6bce37e678d879d89dc5119a5d05871478"
     },
     "rasters/tmean_1991_2020_m12.webp": {
-      "bytes": 62962,
-      "sha256": "d1bcf736b0fbeb61603b245cfb33e8347b63e80e8e3ec18b2cb4a575f854e8d9"
+      "bytes": 71548,
+      "sha256": "a67c18c55176466b8ef8899ccc89aaa5d48ad1ee092630473650c8918d5cd58b"
     },
     "rasters/tmean_1991_2020_m13.webp": {
-      "bytes": 52186,
-      "sha256": "596cadf16ce7edfdb5ae375954017d6d83899f2e72913bd6d64ebc181920a753"
+      "bytes": 57250,
+      "sha256": "523ff24b11fff77991d347878225870ce836a64627dec04b15e70b662f80b490"
     },
     "rasters/tmean_1996_2025_m01.webp": {
-      "bytes": 65736,
-      "sha256": "6a50319e89fb174636e87f3c12640f6efc878ce8fa95beb7de79eb6321f16435"
+      "bytes": 74570,
+      "sha256": "3e3667283a6f8fba5868ace0bfd7c70b3c9e91850612fac9c06e3c7b1fa3fff9"
     },
     "rasters/tmean_1996_2025_m02.webp": {
-      "bytes": 62332,
-      "sha256": "f86681808e668a1407ae1b1eb9d08b8f00c82e31a456631af9472a213f581f3c"
+      "bytes": 70652,
+      "sha256": "415893d8eaa4bd8c565b25bf10e603bb60055e6e0770e0be455e14aa79dbdc23"
     },
     "rasters/tmean_1996_2025_m03.webp": {
-      "bytes": 56762,
-      "sha256": "978ceef2b6fa6b23c508b2fa85d5462f1b5bd11f7c231061ea8c0332d1a9453c"
+      "bytes": 62884,
+      "sha256": "a2c129d2819323fd671b2683b683a0d4cbf7fabc2dace414c3c3bec342d38c0d"
     },
     "rasters/tmean_1996_2025_m04.webp": {
-      "bytes": 48466,
-      "sha256": "917e9105c88a0b838b51237205b059781a9601a44556ca279814a3320db7aef0"
+      "bytes": 52754,
+      "sha256": "1dcf4a25a83b18d3a4e29307b06e9c2ddd776d11ac72f59fff7b22d49a8719b5"
     },
     "rasters/tmean_1996_2025_m05.webp": {
-      "bytes": 39986,
-      "sha256": "104a14e1802bed9549dba3deaeb3602072856ad5248a74dda3c230479b77fcd4"
+      "bytes": 43894,
+      "sha256": "3ad86657acb31350280927e35d7d360071112195ec2a8198bb008f2321fd8499"
     },
     "rasters/tmean_1996_2025_m06.webp": {
-      "bytes": 39954,
-      "sha256": "85f7f0a04e3204340be6e729a8ac1a6582ee8536d3feca42b2a60253a5ec6c6f"
+      "bytes": 43802,
+      "sha256": "d7e40757260b2f7b6b3d30ac3b609b1d9cb895bfd90f662246c2b86df43b9d20"
     },
     "rasters/tmean_1996_2025_m07.webp": {
-      "bytes": 39476,
-      "sha256": "72e3196a2d1ac36a4167d8365bd2f6c053307acdb6a45c57736754ea9251442f"
+      "bytes": 42674,
+      "sha256": "0c3220f7885d7c895d80402571a7cb6ebd376ee1db3ffab7532df5a21b4a3951"
     },
     "rasters/tmean_1996_2025_m08.webp": {
-      "bytes": 46714,
-      "sha256": "d4613ebd3359419c3a85eb9fc28b1a8f9f9be0960d7802759b06191dfe5e414c"
+      "bytes": 52002,
+      "sha256": "3ba4009a6a00feea6475b240b91551670d9a5b513275c9d0d6e5bc31dbc43821"
     },
     "rasters/tmean_1996_2025_m09.webp": {
-      "bytes": 52450,
-      "sha256": "f8b1ebaac1c16beaa1bed07689698ccfcb5aec6e8c4e412868105e0d401d5b01"
+      "bytes": 57878,
+      "sha256": "419fa9c7ebe4ca01c1826e0f9914dc463bba282818722f51bf7460ffc87d6c57"
     },
     "rasters/tmean_1996_2025_m10.webp": {
-      "bytes": 57594,
-      "sha256": "933c03237c5bb395ff8c0052b5e96700f10bdb4653a9d2ee25b2d46a83ff0c69"
+      "bytes": 64214,
+      "sha256": "287b1d80ecfd4032b342a77780d4dc67ddfbe8703a540e95828067b2ca53fa02"
     },
     "rasters/tmean_1996_2025_m11.webp": {
-      "bytes": 59754,
-      "sha256": "d5412db8846b777fd118bbda46711d94a6441a10d9c271610f6e50139607e217"
+      "bytes": 66356,
+      "sha256": "5825d63855c5a58900b521cec2d95c1be581d7f5c64b1992e12f27470d7928df"
     },
     "rasters/tmean_1996_2025_m12.webp": {
-      "bytes": 64110,
-      "sha256": "8d5842ca4efcb179c0beced2a87b05ffc13c983f066bd85c3351783ead722a84"
+      "bytes": 72868,
+      "sha256": "bfbb34432a03cc90952c22110aa6f2bd3088762c82aa0de6fc9f931209a53aa4"
     },
     "rasters/tmean_1996_2025_m13.webp": {
-      "bytes": 52638,
-      "sha256": "faace6795caa4dbc7e1aa3d716065c76f1bf9e55c717fee111132cd4f46956ce"
+      "bytes": 57938,
+      "sha256": "ba6f4d07c9c1d96e04fcc03a3f581247673be3c36cb23ee8eac58f33b2417d21"
     },
     "rasters/tmean_difference_m01.webp": {
-      "bytes": 34524,
-      "sha256": "ca45aac29e67bce50eed3b539fac8d510efa667b226f5d99f4ea21d39ad6971d"
+      "bytes": 37018,
+      "sha256": "3487cdc3bf7e557448ed1f8a4a95887fb976b374a2ae51e9673458ebcf75ac59"
     },
     "rasters/tmean_difference_m02.webp": {
-      "bytes": 33568,
-      "sha256": "bf9e5e159555b705da32e83b4bd74fa08008c2ddf496b80aa2ebbf23ff0e736d"
+      "bytes": 36526,
+      "sha256": "ffdc424f2968939ff9dd8ae7725e5b8008b564c659e0507f13fa7de461131b8a"
     },
     "rasters/tmean_difference_m03.webp": {
-      "bytes": 30478,
-      "sha256": "688da1d52441918d370b512b4477f3c45bf51cacd078a33c161d5e9bfea3d6f0"
+      "bytes": 33940,
+      "sha256": "d1d97ae250df004665a6db2f023f3b0e57fde37a677e20e26463481f2411dde0"
     },
     "rasters/tmean_difference_m04.webp": {
-      "bytes": 29262,
-      "sha256": "40f3cc7ba624f5f2f713dbaa4ff34749e872ca30177c7a2bda9406614583a604"
+      "bytes": 31802,
+      "sha256": "cad5821adf5bb300d45e82bc3e3dd742d40f5406db48ece8f0053092bdc84410"
     },
     "rasters/tmean_difference_m05.webp": {
-      "bytes": 24232,
-      "sha256": "2f59f57e790eeb861dc95f69372a032be0960bde9ee423761f0962e260633b7b"
+      "bytes": 25824,
+      "sha256": "f77683d9ca5c59e55fa6030eecf65d904992aeb84a3a622fbe54c9b532913028"
     },
     "rasters/tmean_difference_m06.webp": {
-      "bytes": 26324,
-      "sha256": "fe359a9efed333cd228d9cfe7deff496cab4116efce08e2fdeaa483aefa369d3"
+      "bytes": 28546,
+      "sha256": "0f12df42152d5e59d9c88bb148213533adf7cf96abd0d2ef77fe2b8fca060eca"
     },
     "rasters/tmean_difference_m07.webp": {
-      "bytes": 30052,
-      "sha256": "c342204c1adb3055a5f1ce765bc5cdb7c5e7127edb7bd4d0adf56655003e8ecb"
+      "bytes": 31790,
+      "sha256": "d6eba060cf84986436333b7e6693aff0afdcb5fc140e5065e1f72b9a2da57c7e"
     },
     "rasters/tmean_difference_m08.webp": {
-      "bytes": 30160,
-      "sha256": "5e0ce0907d11767b20757ea2576ef27b85ae9f7daa6fdc6e42e5c54c868e926f"
+      "bytes": 32456,
+      "sha256": "5670ca52f5cf4b198031dfe0d36c5f33928a3234ec85228ea41dba69467d633a"
     },
     "rasters/tmean_difference_m09.webp": {
-      "bytes": 23574,
-      "sha256": "a82528da45673dfcd5a9eb37ee1a660d81f3cdc24a707e6fc108eb7ad76e5e38"
+      "bytes": 25836,
+      "sha256": "8d9848bede421255ba3d48427e3fc76e6be161429b9c37a956778145ebf14276"
     },
     "rasters/tmean_difference_m10.webp": {
-      "bytes": 36106,
-      "sha256": "f09a138e543d2a23e47556eabb85060ef85de32b6ac68e2509879b06cacdf48f"
+      "bytes": 39272,
+      "sha256": "3089bd705edd1419cb39d021a762ccd0103307c380ccf79a2762da093b78f9f8"
     },
     "rasters/tmean_difference_m11.webp": {
-      "bytes": 31602,
-      "sha256": "2cb5cea64130c6fd3e6e3854dadc05dc4ba738af8e0655b06a9a7473bc5201a5"
+      "bytes": 35490,
+      "sha256": "7984e385da656681a4bc7cbfc4f02a7caa9a54bfeecc79672e0a49cfc715e87e"
     },
     "rasters/tmean_difference_m12.webp": {
-      "bytes": 35304,
-      "sha256": "4c2599c5715ed7c620115697e22fe8ea72990cda44906c99411929c204a6826a"
+      "bytes": 38104,
+      "sha256": "179ae2c7424e746eeb0c240758999aa5f359d2c321bd06bed4b678621df88b1e"
     },
     "rasters/tmean_difference_m13.webp": {
-      "bytes": 27168,
-      "sha256": "72d50eb76ad41958df224eb5d90e1bf4e02825ac093911d3858a77a122bc608a"
+      "bytes": 28828,
+      "sha256": "e137e958a5c115385617255b16f04bbb95b16485673655d9fed4c915a7a14aec"
     },
     "static/prefectures.geojson": {
       "bytes": 3106758,

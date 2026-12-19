@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generator_version": "2.0.2",
-  "dataset_id": "climate-baseline-101-488ee4d5ca796ba7",
-  "generated_at": "2026-07-17T13:10:40+09:00",
+  "generator_version": "2.1.0",
+  "dataset_id": "climate-baseline-101-b06324ed5688452d",
+  "generated_at": "2026-12-19T19:38:07+09:00",
   "source": {
     "logical_database_id": "naturewxlab-climate-foundation-db",
     "database_version": "v2.9",
@@ -1641,27 +1641,30 @@
     "render": {
       "projection": "EPSG:3857",
       "native_zoom": 7,
-      "width": 2834,
-      "height": 2776,
+      "pixel_density": 1.25,
+      "sampling": "pixel-center-in-mesh",
+      "breaks": "upper-inclusive",
+      "width": 3550,
+      "height": 3470,
       "bounds": {
         "north": 45.583289756006316,
         "south": 20.385825381874266,
-        "west": 122.89306640625,
-        "east": 154.0283203125
+        "west": 122.87109375,
+        "east": 154.072265625
       },
       "source_mesh_count": 387717,
-      "unique_render_pixels": 369168,
+      "unique_render_pixels": 387717,
       "interior_hole_rule": "surrounded-by-8-render-pixels",
-      "isolated_interior_holes_filled": 593,
+      "isolated_interior_holes_filled": 30,
       "remaining_isolated_interior_holes": 0,
-      "note": "全国表示用の描画縮約。地点値は全1kmメッシュを保持するchunkから取得。"
+      "note": "全国表示は画素中心が属する1kmメッシュの値で色分け。ズーム9以上と地点値はメッシュデータを直接使用。"
     },
     "legends": {
       "monthly": {
         "absolute": {
           "title": "月降水量",
           "breaks": [
-            0.01,
+            0,
             25,
             50,
             75,
@@ -1814,202 +1817,202 @@
       "1991_2020": {
         "1": {
           "path": "rasters/precip_1991_2020_m01.webp",
-          "bytes": 28520,
-          "sha256": "323d388380f8fc27aaf90e1c60b30f01f70a1a03e3d94c32b4e1e03ff59a767b"
+          "bytes": 29648,
+          "sha256": "8e0791150c28a0657da7ae10d918b431db3afe0ba9d53a7aa8aa500fb6eedab4"
         },
         "2": {
           "path": "rasters/precip_1991_2020_m02.webp",
-          "bytes": 26072,
-          "sha256": "3fb46fe55ff503b61c9f7678bfae6080756be082ac9e54bcfb96be2845c390bc"
+          "bytes": 26696,
+          "sha256": "6b0b8ec40a02204f4f01816be2f2161a9320e496170d74dc26f8670b1736f695"
         },
         "3": {
           "path": "rasters/precip_1991_2020_m03.webp",
-          "bytes": 25148,
-          "sha256": "b312c166ab888a2872c9a247075f6198056ac52218922f98f2d87419de6ee53a"
+          "bytes": 25554,
+          "sha256": "32b688ddb3028c50c42f095b8f171abb92a5a520c5b7027fd97d941ec225cdbb"
         },
         "4": {
           "path": "rasters/precip_1991_2020_m04.webp",
-          "bytes": 25602,
-          "sha256": "71a87d37069b26f306d694ff60ad354b0a8f86d4a6e250fa295168e33f9c7a30"
+          "bytes": 26274,
+          "sha256": "948b9355c9cca1526a8b2acea6ebfd827685861903fd51421b4fe303de61df12"
         },
         "5": {
           "path": "rasters/precip_1991_2020_m05.webp",
-          "bytes": 25172,
-          "sha256": "edb212b3cdce6503409271a4b6d992a5c48184ecb623142f3afa7368110b656f"
+          "bytes": 25834,
+          "sha256": "a4c581096c639172cd7adf3dc903557999b11c1de8dcf2697f740adfed20f914"
         },
         "6": {
           "path": "rasters/precip_1991_2020_m06.webp",
-          "bytes": 25026,
-          "sha256": "0178ad1210007f7dd8b7d035a6856843b4e4bcda98b15237dced77122d02bd77"
+          "bytes": 25436,
+          "sha256": "6b215a39cb64229e794547fca0f3833bdfae433bccb0e57e07d570f955a51494"
         },
         "7": {
           "path": "rasters/precip_1991_2020_m07.webp",
-          "bytes": 25822,
-          "sha256": "0a7d51e099760721ba47d4627947698a36478f4b138cbe26aa1a2f3b98b76190"
+          "bytes": 27274,
+          "sha256": "dde2fcc75d7e77364612dd1a92e57ebe56dabc3a48d5c3d38438ec09996ec8c0"
         },
         "8": {
           "path": "rasters/precip_1991_2020_m08.webp",
-          "bytes": 27058,
-          "sha256": "ccebe51b4aec52a48a5e4cc48e115102745dbbeee58471af5ee5aea0c16feb35"
+          "bytes": 28014,
+          "sha256": "2b20b1c3d70200a906ab13650b2fa505536e57f607a5259a642e0f0ced3bc655"
         },
         "9": {
           "path": "rasters/precip_1991_2020_m09.webp",
-          "bytes": 26728,
-          "sha256": "8268ecfd7736d637b7ce78fbf8307c93b815dfb7f49cb20b9b693bfebfffde4b"
+          "bytes": 27164,
+          "sha256": "ba08e5004cbb0cb0aa4a2f2b7a922e821bddb007f01654488f5f6e8d62df999a"
         },
         "10": {
           "path": "rasters/precip_1991_2020_m10.webp",
-          "bytes": 23760,
-          "sha256": "ffe6ff16a855f7f506c6effb983751a1f7a1034a868b036f2e35309e5c253415"
+          "bytes": 24850,
+          "sha256": "375f58f852c9bbb808cd207bfdd3dcac645c05572609ee2527c98a3e77995d4a"
         },
         "11": {
           "path": "rasters/precip_1991_2020_m11.webp",
-          "bytes": 26448,
-          "sha256": "48d032633b8835627374cf3b27c208a77336c17c0baebb8bebc9c8b41f3d2e17"
+          "bytes": 26858,
+          "sha256": "57c89a94a41f78508eb7b7c944e0f0749e9d63d3cb5455ded88a49e74887987b"
         },
         "12": {
           "path": "rasters/precip_1991_2020_m12.webp",
-          "bytes": 28544,
-          "sha256": "fc983fb1550097d4fface9db306b188281e9e2124087ee9c75416f8749948a10"
+          "bytes": 29560,
+          "sha256": "1f29b733921b51a3ce26b19aaff588bc30365c7a008e516faf203990984caa5b"
         },
         "13": {
           "path": "rasters/precip_1991_2020_m13.webp",
-          "bytes": 31228,
-          "sha256": "20d1a30bff400744157f4444e00ceebcb33c389a8f927e5b52605c7b54eea460"
+          "bytes": 32504,
+          "sha256": "9f52aeb2dc0fb3f81023fc2c901814484e58a488f39a34d9aa174921b9d8190f"
         }
       },
       "1996_2025": {
         "1": {
           "path": "rasters/precip_1996_2025_m01.webp",
-          "bytes": 28436,
-          "sha256": "ab8ef1091a31ef3d71d8903ae166dc37b40f7fa23498e2764a7052eeb8703863"
+          "bytes": 29560,
+          "sha256": "6d19a2d4a1aefae5772cb4c7ae94d70fe36926717880e34ad0f212be9f09444b"
         },
         "2": {
           "path": "rasters/precip_1996_2025_m02.webp",
-          "bytes": 26488,
-          "sha256": "0e54c81cd9cd0c8ee79b1e382e005ac2711c86885c823c8a95c4cb1dc42b203f"
+          "bytes": 26724,
+          "sha256": "5daa5ff575b166576ac2f227fb01e09e61a41312d3b2108b454a2d78842e6e69"
         },
         "3": {
           "path": "rasters/precip_1996_2025_m03.webp",
-          "bytes": 25466,
-          "sha256": "cbfe543a9394d3e231695488f2ea2c66a518cc3faceb357749a111f9b5941709"
+          "bytes": 25948,
+          "sha256": "7e48cd0f629f4621f99d4f7344fd152e6c0c426b67ad0633a840eceac3622b1d"
         },
         "4": {
           "path": "rasters/precip_1996_2025_m04.webp",
-          "bytes": 25494,
-          "sha256": "57a256d1d372f0eaf9ca675c625d0e10a69b8f91227195dc6b1ccb72e633add3"
+          "bytes": 26222,
+          "sha256": "b43c7d4f4d0b173704e18602ef7cbd391c1082f0cb734fb61e98fb681718a22c"
         },
         "5": {
           "path": "rasters/precip_1996_2025_m05.webp",
-          "bytes": 25366,
-          "sha256": "f9cbf211803ba86ccd0dfd2e4d3ad67f6b87a165cefe524bdfd5e36c582204d5"
+          "bytes": 26292,
+          "sha256": "8fef74d7c3eca421885d41e6439ff598f32f125dd503d2265d3b6cf536c4b777"
         },
         "6": {
           "path": "rasters/precip_1996_2025_m06.webp",
-          "bytes": 25846,
-          "sha256": "2fc33b7f6ae2ccfcc9734ff1e69ec688da8eb03162c7d4afa72b5d0f37974d12"
+          "bytes": 25988,
+          "sha256": "ecf49d3027c810b0cc833dfb1a7d62e022cb7afbe174a3125c738181326548aa"
         },
         "7": {
           "path": "rasters/precip_1996_2025_m07.webp",
-          "bytes": 26368,
-          "sha256": "2f59d72b91bffb3061140ad796986ed3607024c9e0e9edf4556e99254e9d1467"
+          "bytes": 27554,
+          "sha256": "9eca56fe409d4110f349819a8d5786021703688915b4654e167eca916502514f"
         },
         "8": {
           "path": "rasters/precip_1996_2025_m08.webp",
-          "bytes": 27148,
-          "sha256": "674120e1237d5b61fd7c94889597aa00ecbe5be5de4832d717ab46ccb2eee9b2"
+          "bytes": 28010,
+          "sha256": "483973ce7059d2e67520e511d7a010bf6cd35ab25f10ea071d0680322a9b0c70"
         },
         "9": {
           "path": "rasters/precip_1996_2025_m09.webp",
-          "bytes": 26580,
-          "sha256": "d737918833b117d9c0b49a9a811ff8b97daeb9f6d61e9dfe5810fae24bbb83f2"
+          "bytes": 27212,
+          "sha256": "ef58e69ef255051fc9e929c1870df1fb4329cdf52e16a72db82760f930cc1d1c"
         },
         "10": {
           "path": "rasters/precip_1996_2025_m10.webp",
-          "bytes": 23408,
-          "sha256": "cb4dd4fc14ff91b5aa2f796e50366c0f6dbb1f88a7424bd6f5301928103867bc"
+          "bytes": 24554,
+          "sha256": "3382010a9ba71a9d2f9cce06a798a08a11faa56cf36e18e131047fcf89e03d87"
         },
         "11": {
           "path": "rasters/precip_1996_2025_m11.webp",
-          "bytes": 26172,
-          "sha256": "72f132c8dc2e0411232842c92d35d05f72570fdf72eac246593fde2e41b9d249"
+          "bytes": 26664,
+          "sha256": "c092081eafaa882f339667ec59873c21e15ee567f17913636fe57b1224d994db"
         },
         "12": {
           "path": "rasters/precip_1996_2025_m12.webp",
-          "bytes": 28430,
-          "sha256": "6486a92dab7594a74c1b76de6638cdf355a5c567f09b08f7e2b92dc93f363b3c"
+          "bytes": 29482,
+          "sha256": "4d8fb2222bf7237bb0b7a84383ef13b2a388d2962efc183d491ba518fadbf764"
         },
         "13": {
           "path": "rasters/precip_1996_2025_m13.webp",
-          "bytes": 31340,
-          "sha256": "d1cc787dea4f33529c4279e07d0747c8678ead81ae9a43eb709b871319de1ed0"
+          "bytes": 32516,
+          "sha256": "b9aeac97f1d333f44f31e2f89821adf275cfd57ba38719592e94be3986f08893"
         }
       },
       "difference": {
         "1": {
           "path": "rasters/precip_difference_m01.webp",
-          "bytes": 13644,
-          "sha256": "34dc6357a607e873233fc697315828e772e4d6dd3ba3c397f1bea68a0962908d"
+          "bytes": 13788,
+          "sha256": "98db209e7be6388e5960719224d9cb35f348a826d3bd91a4b0b76b3dbcdb91b3"
         },
         "2": {
           "path": "rasters/precip_difference_m02.webp",
-          "bytes": 13406,
-          "sha256": "d252c405f8e9892beae56d5d98239d735295dce1548565f74bd0009521065737"
+          "bytes": 13520,
+          "sha256": "c77f5c620c05a756bb4f184a9f520a379491bdb9364f8596ece0025f53fe6cfc"
         },
         "3": {
           "path": "rasters/precip_difference_m03.webp",
-          "bytes": 13894,
-          "sha256": "bc6d7f96eba81641f665bfa0c85e9d59687b9c78f6d794dc685a71f14c491fe7"
+          "bytes": 14506,
+          "sha256": "a900910d188ea894c592790d8930a57666cfce9716cf1a8523c884bfa4a91d10"
         },
         "4": {
           "path": "rasters/precip_difference_m04.webp",
-          "bytes": 13958,
-          "sha256": "e0406023e19f08ec33a4cb4559e0393d1d813f9e0c83233714e3751bff832268"
+          "bytes": 14612,
+          "sha256": "399ba479c96df3cd1a902f1a1354aa3e42a55c78ad0b95977497e36730dad55f"
         },
         "5": {
           "path": "rasters/precip_difference_m05.webp",
-          "bytes": 15654,
-          "sha256": "865f7f298b9caefcc22bfe61903d9e06e3836b8aead9ae06379674dc5adf94ad"
+          "bytes": 16070,
+          "sha256": "3f40c1e6b402e2a0cba8b58a6acceb505bd0b932f29b5e33c347f4d6a8b53b23"
         },
         "6": {
           "path": "rasters/precip_difference_m06.webp",
-          "bytes": 15730,
-          "sha256": "8c941c0ddfa3a8880b4467d77b9c34f05e8c498bd7bfe3035ba4b2cc509441af"
+          "bytes": 16204,
+          "sha256": "9e26abff00e3bce36606fd6c3aa401afc9ca0c2abe8b51de899078f779d020ba"
         },
         "7": {
           "path": "rasters/precip_difference_m07.webp",
-          "bytes": 16306,
-          "sha256": "e71c9fc2ce1e4fcfe8dd60b6ca543e334e7dbfe4248b5e89f1798cc90b3decd7"
+          "bytes": 16838,
+          "sha256": "d85ffa88cf6ad2f07a4695025299d0b9df314850c5d1972be597f73376a9da2d"
         },
         "8": {
           "path": "rasters/precip_difference_m08.webp",
-          "bytes": 17636,
-          "sha256": "8755abb6e66f391ca177b7e2e9ac274fd37899868940d5b7d71612ad21fbad48"
+          "bytes": 18474,
+          "sha256": "c41199d3454f2088d1060d7b4ae24c82dadf287615d68dc8839646fa4dd6620c"
         },
         "9": {
           "path": "rasters/precip_difference_m09.webp",
-          "bytes": 15640,
-          "sha256": "838538143ab88a50cf0ddcaaec0ae2dd4935937b7800bbe10adbec817428210b"
+          "bytes": 16274,
+          "sha256": "a760d9db95103a0acd6f21eb9b0fc0ee448c0046506e55d63c6d5baae27ffd30"
         },
         "10": {
           "path": "rasters/precip_difference_m10.webp",
-          "bytes": 14338,
-          "sha256": "6a9523e4eb769056603c89e81316b079fe49ddbbcf087dd91b9696b0ab4579b2"
+          "bytes": 14972,
+          "sha256": "75740be5af50b695b97509170a3408ffc7d326de85359018a7d5f1e4c2491414"
         },
         "11": {
           "path": "rasters/precip_difference_m11.webp",
-          "bytes": 14206,
-          "sha256": "356f2ee073ff00f3a71a0dd9f466d749de4c378448354a53f20a78b04b3d9de9"
+          "bytes": 14792,
+          "sha256": "1445fc9829494f502d6e851077eedb0afbd088d2a895635afda7fab7c583b57e"
         },
         "12": {
           "path": "rasters/precip_difference_m12.webp",
-          "bytes": 14716,
-          "sha256": "83469acecd3b0c52cc8287a3b3e7ab97f130a73daf89b52ad9733780a486ebb7"
+          "bytes": 15334,
+          "sha256": "7ad2885df6da2f94e87da705108efd03b9d31093afdef777b9319f9aefa794cf"
         },
         "13": {
           "path": "rasters/precip_difference_m13.webp",
-          "bytes": 28238,
-          "sha256": "bfc7871e04ae6a97d43497baf5ae7382bb4b05a89e16ca269b116310ae9cbff3"
+          "bytes": 28968,
+          "sha256": "30b8aa4524e411eb0f5d03e98da2563b1be40e2ea59e6e75ba04ab2a85da8154"
         }
       }
     }

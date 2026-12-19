@@ -23,7 +23,7 @@ body {
 
 button, select, input { font: inherit; }
 button { cursor: pointer; }
-button:disabled { cursor: wait; opacity: .58; }
+button:disabled { cursor: not-allowed; opacity: .58; }
 [hidden] { display: none !important; }
 .settings-toggle, .panel-close { display: none; }
 
@@ -269,26 +269,29 @@ select:disabled { color: #40545c; background: #edf2f4; opacity: 1; }
 
 .map-shell {
   position: relative;
+  /* The map spans both rows. Wrapped titles reserve space above the legend. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: max-content minmax(0, 1fr);
   min-width: 0;
   overflow: hidden;
   border: 1px solid #aebfc6;
   border-radius: 6px;
   background: #dbe6eb;
 }
-#map { width: 100%; height: 100%; background: #dfe8ec; }
+#map { grid-area: 1 / 1 / -1 / -1; min-height: 0; min-width: 0; width: 100%; height: 100%; background: #dfe8ec; }
 .white-context-map {
   filter: saturate(.48) brightness(1.11) contrast(.9);
 }
 .map-info {
-  position: absolute;
+  grid-area: 1 / 1;
+  position: relative;
   z-index: 700;
-  top: 8px;
-  left: 50%;
+  margin: 8px auto;
   display: flex;
   align-items: baseline;
   gap: 10px;
   max-width: calc(100% - 260px);
-  transform: translateX(-50%);
   padding: 7px 12px;
   color: #17343f;
   background: #fffffff0;
@@ -324,6 +327,8 @@ body.forecast-view .map-info span { padding-left: 0; border-left: 0; }
 body.forecast-view .map-info strong, body.forecast-view .map-info span { overflow: visible; }
 .climate-legend, .season-legend {
   position: absolute;
+  grid-area: 2 / 1;
+  top: 0;
   z-index: 700;
   right: 10px;
   padding: 9px 10px;
@@ -333,9 +338,8 @@ body.forecast-view .map-info strong, body.forecast-view .map-info span { overflo
   box-shadow: 0 2px 9px #1b344224;
   pointer-events: none;
 }
-.climate-legend { top: 52px; width: 118px; padding: 9px 9px 10px; }
-.season-legend { bottom: 22px; width: 242px; }
-.forecast-view .season-legend { top: 78px; bottom: auto; }
+.climate-legend { width: 118px; padding: 9px 9px 10px; }
+.season-legend { width: 242px; }
 .forecast-view .climate-legend { display: none; }
 #forecastEditionNote { padding: 6px 8px; background: #eef3f5; border-left: 3px solid #6d6aa4; }
 .legend-heading { display: block; line-height: 1.2; }
@@ -399,7 +403,6 @@ body.forecast-view .map-info strong, body.forecast-view .map-info span { overflo
   left: 50%;
   bottom: 12px;
   max-width: 72%;
-  transform: translateX(-50%);
   padding: 7px 12px;
   color: #fff;
   background: #334b55ee;
@@ -461,6 +464,9 @@ body.forecast-view .map-info strong, body.forecast-view .map-info span { overflo
 .point-monthly-chart { display: block; width: 100%; height: auto; min-height: 142px; background: #f8fbfc; border: 1px solid #d4e0e4; border-radius: 4px; }
 .point-monthly-chart text { fill: #5a6e76; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; font-size: 8px; }
 .visually-hidden {
+  display: block;
+  inset: 0 auto auto 0;
+  clip-path: inset(50%);
   position: absolute !important;
   width: 1px;
   height: 1px;
@@ -485,6 +491,41 @@ footer {
 }
 footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
+.place-search { position: relative; }
+#placeQuery { width: 100%; min-height: 36px; border: 1px solid #97b3bb; border-radius: 5px; padding: 6px 9px; font-size: 13px; color: var(--ink); }
+#placeResults { max-height: 195px; overflow-y: auto; border-bottom: 1px solid var(--line); }
+#placeResults button { display: block; width: 100%; background: white; color: var(--ink); text-align: left; font-size: 12px; padding: 9px 5px; border: 0; border-top: 1px solid #e2eaed; }
+#placeResults button:hover, #placeResults button:focus-visible { background: #e7f5f6; }
+.period-steps { margin-top: 5px; }
+.metric-switch { grid-template-columns: .86fr .98fr 1.28fr; gap: 3px; }
+.metric-switch button { border-radius: 4px; padding-inline: 2px; }
+.recent-detail .primary-value { font-size: 28px; }
+.recent-detail .eyebrow { margin-top: 4px; }
+#recentAvailability, #snowSupport, #forecastComparisonNote {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border-left: 3px solid var(--accent);
+  background: #eef6f6;
+  line-height: 1.55;
+  color: #264951;
+  white-space: pre-line;
+  font-size: 11px;
+}
+#recentAvailability.warning, #snowSupport.warning { color: #713d0b; background: #fff6e8; border-color: #b76516; }
+.wide-action.secondary { background: #f6fcfc; color: var(--accent-dark); }
+.wide-action:not(:disabled):hover { background: var(--accent-dark); color: white; }
+#compareTitle { margin: 9px 0; }
+.compare-item { margin-top: 7px; padding: 7px 9px; border-left: 3px solid var(--accent); background: #f0f7f7; font-size: 11px; }
+.compare-item + .compare-item { border-color: #ac5b1b; background: #fff7ef; }
+.compare-item:last-of-type { border-color: #626494; background: #f4f4fb; }
+.compare-item p { margin: 4px 0 0; white-space: pre-line; line-height: 1.55; }
+#compareTable { width: 100%; margin-top: 4px; font-size: 11px; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+#compareTable :is(td,th) { text-align: right; border-top: 1px solid #ddcdbc; padding: 4px 0; }
+#compareTable :is(td,th):first-child { text-align: left; }
+#compareTable td:last-child { font-weight: 800; }
+body:not(.forecast-view) .map-info { flex-direction: column; align-items: center; gap: 2px; white-space: normal; width: max-content; max-width: calc(100% - 90px); }
+body:not(.forecast-view) .map-info span { border: 0; padding: 0; }
+body:not(.forecast-view) .map-info :is(strong,span) { overflow: visible; }
 @media (max-width: 1120px) {
   .workspace { --control-panel-width: 220px; --detail-panel-width: 248px; grid-template-columns: var(--control-panel-width) minmax(300px, 1fr) var(--detail-panel-width); }
   .control-panel, .detail-panel { padding: 9px; }
@@ -502,6 +543,10 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
   .sns-link span { display: none; }
   .header-button { padding: 0 6px; }
   .settings-toggle { display: inline-block; }
+  #placeQuery { font-size: 16px; }
+  #placeResults button, .wide-action, .segmented button { min-height: 39px; }
+  .control-panel .segmented.mode-switcher { grid-template-columns: repeat(3,1fr); }
+  .control-panel { overscroll-behavior: contain; }
   .workspace { height: calc(100vh - 84px); min-height: 0; display: block; padding: 4px; }
   .map-shell { width: 100%; height: 100%; }
   .control-panel {
@@ -512,7 +557,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
     bottom: 4px;
     left: 4px;
     width: min(250px, calc(100vw - 50px));
-    padding: 46px 9px 9px;
+    padding: 5px 9px 9px;
     box-shadow: 0 3px 16px #18323d4a;
   }
   body.settings-open .control-panel { display: block; }
@@ -525,7 +570,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
     bottom: 8px;
     width: min(360px, calc(100vw - 16px));
     max-height: min(68%, 560px);
-    padding: 46px 10px 12px;
+    padding: 5px 10px 12px;
     box-shadow: 0 3px 16px #18323d3b;
   }
   body:not(.detail-collapsed):is(.has-selection, .has-preview, .detail-manually-open) .detail-panel { display: block; }
@@ -537,10 +582,10 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
     place-items: center;
     position: sticky;
     z-index: 2;
-    top: 5px;
+    top: 0;
     width: 40px;
     height: 40px;
-    margin: -41px 0 1px auto;
+    margin: 0 0 5px auto;
     padding: 0;
     color: #344b54;
     background: #fff;
@@ -552,17 +597,17 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
   .point-unpin { min-height: 40px; padding-inline: 10px; }
   .reading-guide { display: none; }
   .control-panel section + section { margin-top: 9px; padding-top: 8px; }
-  .map-info { left: 7px; right: 53px; flex-direction: column; align-items: stretch; gap: 1px; max-width: none; transform: none; padding: 5px 9px; white-space: normal; }
-  body.forecast-view .map-info { align-items: stretch; width: auto; max-width: none; }
+  .map-info { margin: 8px 53px 6px 7px; flex-direction: column; align-items: stretch; gap: 1px; max-width: none; padding: 5px 9px; white-space: normal; }
+  body:not(.forecast-view) .map-info, body.forecast-view .map-info { align-items: stretch; width: auto; max-width: none; }
   .map-info strong, .map-info span { overflow: visible; text-overflow: clip; }
   .map-info strong { font-size: 11px; line-height: 1.2; }
   .map-info span { padding-left: 0; border-left: 0; font-size: 9px; line-height: 1.2; }
-  .climate-legend { top: 78px; right: 6px; width: 104px; padding: 8px; }
+  .climate-legend { right: 6px; width: 104px; padding: 8px; }
   .legend-scale { height: 220px; }
   .legend-bar { width: 28px; }
   .legend-tick::before { width: 37px; }
   .legend-tick b { left: 41px; max-width: 47px; font-size: 9px; }
-  .season-legend { right: 6px; bottom: 20px; width: 170px; }
+  .season-legend { right: 6px; width: 170px; }
   footer { font-size: 8px; }
 }
 
@@ -585,12 +630,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
 }
 
 @media (max-width: 1024px) and (max-height: 640px), (pointer: coarse) and (max-height: 640px) {
-  .climate-legend { top: 56px; }
   .legend-scale { height: clamp(96px, calc(100vh - 245px), 140px); }
   .legend-tick:nth-child(even) b { display: none; }
-  .season-legend { right: auto; left: 52px; bottom: 8px; }
-}
-
-@media (max-width: 420px) and (max-height: 640px) {
-  .climate-legend { top: 78px; }
+  .season-legend { right: auto; left: 52px; }
 }

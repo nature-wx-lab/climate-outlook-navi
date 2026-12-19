@@ -3,11 +3,173 @@
 
 from __future__ import annotations
 
+import io
+import json
 import unittest
-from datetime import date
-from unittest.mock import patch
+from contextlib import redirect_stdout
+from copy import deepcopy
+from datetime import date, datetime
+from unittest.mock import Mock, patch
 
 import update_recent_temperature_anomaly as updater
+import verify_contract
+import verify_deployed_pages
+
+
+class ObservationScheduleTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 19, 5, 23, tzinfo=updater.JST)
+        self.yesterday = date(2026, 12, 18)
+        self.old_day = date(2026, 12, 17)
+        self.saved = {
+            "schema_version": 2, "dates": [self.old_day.isoformat()],
+            "validation": {
+                "official_population_hash": updater.population_hash([]),
+                "observation_refresh_strategy": updater.OBSERVATION_REFRESH_STRATEGY,
+                "five_day_normal_method": updater.FIVE_DAY_NORMAL_METHOD,
+            },
+            "dataset_id": "recent-temperature-1234567890abcdef",
+            "stations": [],
+        }
+        # No test can open a network connection or write production assets.
+        self.clock = self.enterContext(patch.object(updater, "datetime"))
+        self.clock.now.return_value = self.now
+        for name in ("MANIFEST_PATH", "LATEST_PATH"):
+            self.enterContext(patch.object(updater, name, Mock(is_file=lambda: True)))
+        self.enterContext(patch.object(updater, "load_existing", return_value=self.saved))
+        self.validate = self.enterContext(patch.object(
+            verify_contract, "verify_recent_temperature",
+            return_value={"dataset_id": self.saved["dataset_id"], "date_count": 125},
+        ))
+        self.download = self.enterContext(patch.object(updater, "request_bytes"))
+        self.table = self.enterContext(patch.object(
+            updater, "parse_latest_period_table", return_value=(self.yesterday, [], {}),
+        ))
+        self.opener = self.enterContext(patch.object(updater, "obsdl_opener"))
+        self.crosscheck = self.enterContext(patch.object(updater, "verify_latest_five_day"))
+        self.reconcile = self.enterContext(patch.object(updater, "reconcile_retained_observations", return_value=True))
+        self.write = self.enterContext(patch.object(updater, "write_dataset"))
+        self.published = self.enterContext(patch.object(verify_deployed_pages, "fetch"))
+        self.output = self.enterContext(redirect_stdout(io.StringIO()))
+
+    def test_delayed_jobs_do_not_retarget_too_early_across_jst_new_year(self):
+        for instant, target in (
+            ("2026-12-31T14:59:59+00:00", "2026-12-30"),
+            ("2026-12-31T15:00:00+00:00", "2026-12-30"),
+            ("2026-12-31T19:59:59+00:00", "2026-12-30"),
+            ("2026-12-31T20:00:00+00:00", "2026-12-31"),
+            ("2028-03-01T05:23:00+09:00", "2028-02-29"),
+        ):
+            self.assertEqual(updater.observation_target(datetime.fromisoformat(instant)).isoformat(), target)
+        self.clock.now.return_value = self.now.replace(hour=2)
+        updater.main(["--scheduled"])
+        self.download.assert_not_called()
+        self.validate.assert_called_once()
+
+    def test_pending_source_retries_then_stops_all_observation_requests(self):
+        self.table.return_value = (self.old_day, [], {})
+        updater.main(["--scheduled"])
+        self.assertIn("::warning::", self.output.getvalue())
+        self.crosscheck.assert_called_once_with(self.saved, self.old_day, {})
+        self.opener.assert_not_called()
+        self.write.assert_not_called()
+
+        self.clock.now.return_value = self.now.replace(hour=9, minute=43)
+        self.table.return_value = (self.yesterday, [], {})
+        updater.main(["--scheduled"])
+        self.reconcile.assert_called_once_with(self.saved, self.yesterday, 125, 0.2, self.opener.return_value)
+        self.write.assert_called_once_with(self.saved, 125, self.yesterday, {})
+        self.saved["dates"] = [self.yesterday.isoformat()]
+        for hour in (15, 18):
+            self.clock.now.return_value = self.now.replace(hour=hour, minute=5)
+            updater.main(["--scheduled"])
+        self.assertEqual(self.download.call_count, 2)
+        self.assertEqual(self.validate.call_count, 2)
+        self.reconcile.assert_called_once()
+        self.write.assert_called_once()
+
+    def test_failed_refresh_is_retried_without_advancing_the_checkpoint(self):
+        self.reconcile.side_effect = [ValueError("insufficient coverage"), True]
+        with self.assertRaisesRegex(ValueError, "insufficient coverage"):
+            updater.main(["--scheduled"])
+        self.write.assert_not_called()
+        updater.main(["--scheduled"])
+        self.assertEqual(self.reconcile.call_count, 2)
+        self.write.assert_called_once()
+
+    def test_pending_day_never_hides_bad_crosscheck_or_an_older_backlog(self):
+        self.table.return_value = (self.old_day, [], {})
+        self.crosscheck.side_effect = ValueError("incomplete latest five-day comparisons")
+        with self.assertRaisesRegex(ValueError, "incomplete latest five-day comparisons"):
+            updater.main(["--scheduled"])
+        self.saved["dates"] = ["2026-12-16"]
+        with self.assertRaisesRegex(ValueError, "also overdue"):
+            updater.main(["--scheduled"])
+        self.opener.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_bad_retained_data_cannot_be_reported_as_already_current(self):
+        self.saved["dates"] = [self.yesterday.isoformat()]
+        self.validate.side_effect = ValueError("bad checksum")
+        with self.assertRaisesRegex(ValueError, "bad checksum"):
+            updater.main(["--scheduled"])
+        self.download.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_manual_same_day_can_still_refresh_corrections(self):
+        self.saved["dates"] = [self.yesterday.isoformat()]
+        updater.main([])
+        self.reconcile.assert_called_once_with(self.saved, self.yesterday, 125, 0.2, self.opener.return_value)
+        self.write.assert_called_once()
+
+    def test_stagnation_is_actionable_even_before_the_next_morning_publication(self):
+        self.table.return_value = (self.old_day, [], {})
+        for now in (self.now.replace(hour=18, minute=0), self.now.replace(day=20, hour=1),
+                    self.now.replace(day=20, hour=6)):
+            self.clock.now.return_value = now
+            with self.subTest(now=now), self.assertRaisesRegex(ValueError, "stale observation source"):
+                updater.main(["--scheduled"])
+        self.opener.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_incomplete_day_or_regression_is_rejected_even_on_bootstrap(self):
+        for day, error in (("2026-12-16", "moved backwards"), ("2026-12-19", "not a completed day")):
+            self.table.return_value = (date.fromisoformat(day), [], {})
+            with self.assertRaisesRegex(ValueError, error):
+                updater.main(["--bootstrap"])
+        self.opener.assert_not_called()
+        self.write.assert_not_called()
+
+    def test_public_probe_detects_older_or_corrected_data_and_never_fetches_jma(self):
+        manifest = {
+            "schema_version": 2, "observation_end": "2026-12-18",
+            "dataset_id": self.saved["dataset_id"],
+            "files": {"latest": {"path": "latest.json", "sha256": "a" * 64}},
+        }
+        updater.MANIFEST_PATH.read_bytes.return_value = json.dumps(manifest).encode()
+        for change, expected in (("none", False), ("date", True), ("id", True), ("hash", True)):
+            published = deepcopy(manifest)
+            if change == "date":
+                published["observation_end"] = "2026-12-17"
+            elif change == "id":
+                published["dataset_id"] = "recent-temperature-" + "c" * 16
+            elif change == "hash":
+                published["files"]["latest"]["sha256"] = "b" * 64
+            self.published.return_value = json.dumps(published).encode()
+            updater.main(["--check-public"])
+            self.assertEqual(self.output.getvalue().splitlines()[-1], f"redeploy={str(expected).lower()}")
+        self.published.return_value = json.dumps({**manifest, "observation_end": "2026-12-19"}).encode()
+        with self.assertRaisesRegex(ValueError, "newer"):
+            updater.main(["--check-public"])
+        self.published.return_value = b"{}"
+        with self.assertRaisesRegex(ValueError, "invalid public"):
+            updater.main(["--check-public"])
+        self.published.side_effect = RuntimeError("Pages unavailable")
+        with self.assertRaisesRegex(RuntimeError, "Pages unavailable"):
+            updater.main(["--check-public"])
+        self.assertEqual(len(self.output.getvalue().splitlines()), 4)
+        self.download.assert_not_called()
+        self.write.assert_not_called()
 
 
 def dataset(dates: list[str], values: list[int | None]) -> dict[str, object]:

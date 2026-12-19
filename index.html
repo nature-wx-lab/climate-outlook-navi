@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7883'/%3E%3Cpath d='M17 44V20h7l16 15V20h7v24h-7L24 29v15z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./vendor/leaflet-1.9.4/leaflet.css">
-  <link rel="stylesheet" href="./styles.css?v=20261219-1">
+  <link rel="stylesheet" href="./styles.css?v=20261219-2">
 </head>
 <body>
   <header class="topbar">
@@ -50,6 +50,11 @@
     <aside class="control-panel" aria-label="表示設定">
       <button id="settingsClose" class="panel-close" type="button" aria-label="設定を閉じる">×</button>
       <section>
+        <div class="place-search" role="search">
+          <input id="placeQuery" type="search" aria-label="市区町村・観測地点を検索" placeholder="市区町村・観測地点を検索" autocomplete="off" maxlength="50" aria-controls="placeResults">
+          <div id="placeResults" hidden></div>
+          <p class="micro-note" id="searchStatus" role="status" hidden></p>
+        </div>
         <div class="control-label">地図モード</div>
         <div class="segmented three mode-switcher" id="mapModeControls">
           <button data-map-mode="climate" type="button" title="1kmメッシュの気候統計を見る">平年値</button>
@@ -67,6 +72,8 @@
         <p id="forecastEditionNote" class="micro-note" role="status"></p>
         <label>予報要素<select id="forecastElement"><option value="201">気温</option><option value="101">降水量</option><option value="401">日照時間</option><option value="503">降雪量</option></select></label>
         <label id="forecastTermField">対象期間<select id="forecastTerm"></select></label>
+        <button type="button" id="forecastRecent" class="wide-action">この予報期間の実況を見る</button>
+        <p id="forecastRecentNote" class="micro-note"></p>
         <label id="forecastOpacityField" class="range-row">地域面の濃さ<input id="forecastOpacity" type="range" min="5" max="100" value="85"></label>
         <p id="forecastControlNote" class="micro-note">色は地域内で最も確率が高い階級。確率値を平年値へ足したり、1kmへ補間したりしません。</p>
       </section>
@@ -91,8 +98,13 @@
       </section>
 
       <section id="recentControlsSection">
-        <h2>過去の実況値</h2>
-        <p class="section-intro">日平均気温を期間平均し、同じ期間の1991–2020年平年値と比較します。</p>
+        <h2>平均気温の実況</h2>
+        <div class="segmented metric-switch">
+          <button data-metric="anomaly" type="button">平年差</button>
+          <button data-metric="observedMean" type="button">期間平均</button>
+          <button data-metric="normalMean" type="button">同期間の平年</button>
+        </div>
+        <div class="control-label">集計期間</div>
         <div class="segmented recent-presets" id="recentPresetControls">
           <button data-recent-preset="5day" type="button">5日</button>
           <button data-recent-preset="7day" type="button">1週間</button>
@@ -104,8 +116,14 @@
           <label>開始日<input id="recentStart" type="date"></label>
           <label>終了日<input id="recentEnd" type="date"></label>
         </div>
-        <p id="recentAvailability" class="micro-note" role="status" hidden></p>
         <button id="recentApply" class="wide-action" type="button">この期間を表示</button>
+        <div class="segmented two period-steps">
+          <button type="button" id="recentPrev">‹ 前の期間</button>
+          <button type="button" id="recentNext">次の期間 ›</button>
+        </div>
+        <p id="recentAvailability" role="status"></p>
+        <button id="recentLatest" class="wide-action secondary" type="button">取得済み最終日まで表示</button>
+        <p id="forecastComparisonNote" class="micro-note" hidden></p>
         <label id="recentCenterField" class="range-row">
           5日間の中心日
           <input id="recentCenterSlider" type="range" min="2" max="2" value="2">
@@ -200,13 +218,15 @@
       <button id="detailClose" class="panel-close" type="button" aria-label="地点詳細を閉じる">×</button>
       <section id="recentDetailSection" class="recent-detail" hidden>
         <h2>観測地点の実況値</h2>
+        <button type="button" class="point-unpin" id="recentUnpin" hidden>地点の固定を解除</button>
         <span id="recentStationId" class="eyebrow">地点を選択</span>
         <strong id="recentStationName">地図の四角に触れると値を確認できます</strong>
+        <span id="recentPrimaryLabel" class="eyebrow"></span>
         <strong id="recentAnomalyValue" class="primary-value">--</strong>
         <p id="recentPeriodLabel">期間を選択してください</p>
         <div class="comparison-grid recent-comparison">
-          <div><span>期間平均</span><b id="recentObservedMean">--</b></div>
-          <div><span>同期間の平年</span><b id="recentNormalMean">--</b></div>
+          <div><span id="observedLabel">期間平均</span><b id="recentObservedMean">--</b></div>
+          <div><span id="normalLabel">同期間の平年</span><b id="recentNormalMean">--</b></div>
           <div class="difference"><span>有効日数</span><b id="recentValidDays">--</b></div>
         </div>
         <p id="recentStationNote" class="micro-note">地点値を色分けしたMAPです。観測地点間を面的に補間していません。</p>
@@ -223,6 +243,7 @@
         </div>
         <strong id="meshValue" class="primary-value">--</strong>
         <p id="meshPeriod">地図上のカーソル位置を表示します</p>
+        <p id="snowSupport" role="status" hidden></p>
         <p id="meshCoords" class="micro-note">海域には値を表示しません</p>
         <div class="comparison-grid">
           <div><span>1991–2020</span><b id="windowOldValue">--</b></div>
@@ -262,6 +283,18 @@
         <p id="forecastNote" class="micro-note">気候平均と季節予報は異なる空間単位です。</p>
       </section>
 
+      <section id="placeComparison" hidden>
+        <button id="compareToggle" class="wide-action secondary" type="button" aria-expanded="false" aria-controls="compareBody">この場所の気温を比べる</button>
+        <div id="compareBody" hidden>
+          <h2 id="compareTitle"></h2>
+          <div class="compare-item"><b>いつもの気候 · 1km</b><p id="compareClimate"></p></div>
+          <div class="compare-item"><b>これまで · 観測地点</b><p id="compareStation"></p>
+            <table id="compareTable"><thead><tr><th>直近</th><th>平均</th><th>平年</th><th>平年差</th></tr></thead><tbody id="compareRows"></tbody></table>
+          </div>
+          <div class="compare-item"><b>この先 · 最新の1か月予報</b><p id="compareForecast"></p></div>
+          <p class="micro-note">地域の確率と地点の実況は範囲が異なります。1地点の値だけでは予報の当たり外れを判断できません。</p>
+        </div>
+      </section>
       <section id="climateReadingGuide" class="reading-guide" hidden>
         <h2>読み方</h2>
         <ol>
@@ -282,8 +315,8 @@
       <section id="recentReadingGuide" class="reading-guide" hidden>
         <h2>読み方</h2>
         <ol>
-          <li>色は各観測地点の期間平均気温平年差</li>
-          <li>初期表示は今日までの過去1か月。未取得分は明示</li>
+          <li>色は選択した指標の観測地点ごとの値</li>
+          <li>平年差は丸める前の平均から計算します。表示値の差と0.1℃ずれる場合があります</li>
           <li>四角の間は補間せず、地点値として読む</li>
         </ol>
       </section>
@@ -293,6 +326,7 @@
   <footer>
     平年値：気象庁観測と<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-G04-a.html" target="_blank" rel="noopener noreferrer">国土数値情報G04-a（国土交通省）</a>をもとに独自算出・独自内挿した1km面。実況値：<a href="https://www.data.jma.go.jp/stats/mdrr/normal/index.html" target="_blank" rel="noopener noreferrer">気象庁2020年平年値</a>と日平均気温から独自集計した気象台・アメダスの観測地点値。地点間は補間していません。予測値：気象庁1か月・3か月・暖候期・寒候期予報の地域確率を独自に地図化。
     <details id="mapSources"><summary>地図の出典・加工表示</summary>
+      市区町村検索は<a href="https://www.digital.go.jp/policies/base_registry_address" target="_blank" rel="noopener noreferrer">デジタル庁「アドレス・ベース・レジストリ」</a>の市区町村マスターと位置参照拡張をNature Wx Labが加工。市区町村の代表点を利用しています。<br>
       地図・詳細地図・地形：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院「地理院タイル」</a>。白地図は淡色地図をNature Wx Labが減彩・明度調整。色別標高図の海域部は海上保安庁海洋情報部の資料を使用して作成。
       <p>淡色・標準地図の小縮尺部：Shoreline data is derived from: United States. National Imagery and Mapping Agency. "Vector Map Level 0 (VMAP0)." Bethesda, MD: Denver, CO: The Agency; USGS Information Services, 1997.</p>
       <p>標準地図の小縮尺部：The bathymetric contours are derived from those contained within the GEBCO Digital Atlas, published by the BODC on behalf of IOC and IHO (2003) (https://www.gebco.net). 海上保安庁許可第292502号（水路業務法第25条に基づく類似刊行物）。</p>
@@ -300,6 +334,6 @@
   </footer>
 
   <script src="./vendor/leaflet-1.9.4/leaflet.js"></script>
-  <script type="module" src="./app.js?v=20261219-1"></script>
+  <script type="module" src="./app.js?v=20261219-2"></script>
 </body>
 </html>

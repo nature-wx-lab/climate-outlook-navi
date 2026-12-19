@@ -1,5 +1,5 @@
-import { ClimateDataStore, meshBounds, meshCodeFromLatLon, todayInJapan } from "./data.js?v=20261219-1";
-import { ClimateMap, TEMPERATURE_ANOMALY_LEGEND } from "./map.js?v=20261219-1";
+import { ClimateDataStore, meshBounds, meshCodeFromLatLon, todayInJapan } from "./data.js?v=20261219-2";
+import { ClimateMap, TEMPERATURE_ANOMALY_LEGEND } from "./map.js?v=20261219-2";
 
 const ELEMENT_ORDER = ["201", "202", "203", "101", "401", "501", "503", "610"];
 const ELEMENT_FALLBACKS = {
@@ -45,7 +45,8 @@ const DEFAULT_FORECAST_CLASSES = {
 const PRODUCT_LABELS = { P1M: "1か月予報", P3M: "3か月予報", WARM: "暖候期予報", COLD: "寒候期予報" };
 
 const store = new ClimateDataStore();
-const currentMonth = new Date().getMonth() + 1;
+const currentMonth = Number(todayInJapan().slice(5, 7));
+const METRICS = { anomaly: "平年差", observedMean: "期間平均", normalMean: "同期間の平年" };
 const state = {
   mapMode: "recent",
   element: "201",
@@ -75,6 +76,10 @@ const state = {
   regionName: null,
   selectedForecast: null,
   recentPreset: "month",
+  metric: "anomaly",
+  place: null,
+  comparing: false,
+  fromForecast: "",
   recentStart: null,
   recentEnd: null,
   recentResult: null,
@@ -86,6 +91,9 @@ const state = {
 };
 
 const elements = Object.fromEntries([
+  "placeQuery", "placeResults", "searchStatus", "placeComparison", "compareToggle", "compareBody", "compareTitle",
+  "compareClimate", "compareStation", "compareRows", "compareForecast", "recentPrev", "recentNext", "recentLatest",
+  "recentPrimaryLabel", "observedLabel", "normalLabel", "recentUnpin", "snowSupport", "forecastRecent", "forecastRecentNote", "forecastComparisonNote",
   "loading", "loadingText", "mapInfo", "mapInfoPrimary", "mapInfoSecondary", "elementSelect", "monthSelect", "climateOpacity",
   "climateControlNote", "forecastToggle", "forecastProduct", "forecastTerm", "forecastOpacity",
   "forecastProductField", "forecastTermField", "forecastOpacityField", "forecastControlNote", "forecastEdition", "forecastEditionNote", "forecastElement", "forecastUnpin",
@@ -224,7 +232,7 @@ function recentPeriodText(result = state.recentResult) {
   const period = result.center
     ? `${range}（中心 ${formatIsoDate(result.center)}）`
     : `${range}（${result.expectedDays}日間）`;
-  return result.unavailableDays ? `${period}・未取得${result.unavailableDays}日` : period;
+  return result.unavailableDays ? `${period}・${result.unavailableDays}日分は集計前` : period;
 }
 
 function effectiveForecastStatus(product, productId, term, region = null) {
@@ -407,11 +415,11 @@ const map = new ClimateMap("map", {
     if (state.initialized) syncUrl();
   },
   onPointerMove: (latlng) => {
-    if (state.mapMode === "forecast" && !state.regionPinned) selectForecastRegion(latlng.lat, latlng.lng, false);
+    if (state.mapMode === "forecast" && !state.regionPinned && !state.place) selectForecastRegion(latlng.lat, latlng.lng, false);
     else if (state.mapMode === "climate") scheduleHover(latlng);
   },
   onPointerLeave: () => {
-    if (state.mapMode === "forecast" && !state.regionPinned) clearForecastSelection();
+    if (state.mapMode === "forecast" && !state.regionPinned && !state.place) clearForecastSelection();
     else clearPreview();
   },
   onClimateLoad: () => setNotice("気候面を表示しました", "ok"),
@@ -491,6 +499,7 @@ function parseInitialState() {
   const month = Number(params.get("month"));
   if (Number.isInteger(month)) state.month = month;
   normalizeMonth();
+  if (Object.hasOwn(METRICS, params.get("metric"))) state.metric = params.get("metric");
   if (["absolute", "difference"].includes(params.get("mode"))) state.mode = params.get("mode");
   if (Object.hasOwn(PRODUCT_LABELS, params.get("forecast"))) state.forecastProduct = params.get("forecast");
   if (state.mapMode === "forecast") state.forecastEdition = params.get("edition") || "latest";
@@ -564,6 +573,29 @@ function syncMapLayerControls() {
   elements.terrainOpacity.disabled = !state.showTerrain;
 }
 
+function observationStatus(end, now = new Date()) {
+  const today = todayInJapan(now);
+  const yesterday = addDays(today, -1);
+  const hour = (now.getUTCHours() + 9) % 24;
+  const stale = end < addDays(today, -2) || (end < yesterday && hour >= 18);
+  const lines = [formatIsoDate(end) + "まで反映済み"];
+  if (end < yesterday) {
+    const first = addDays(end, 1);
+    const span = (first === yesterday ? "" : formatIsoDate(first) + "〜") + formatIsoDate(yesterday);
+    lines.push(span + (stale ? "は更新遅延" : "は更新待ち"));
+  }
+  if (end < today) lines.push(formatIsoDate(today) + "は観測中");
+  return { stale, lines };
+}
+
+function showPeriod(end, days) {
+  const start = addDays(end, 1 - days);
+  if (!Number.isInteger(days) || days < 1 || days > 93 || end > todayInJapan() || start < store.recentTemperatureRange().start) return;
+  Object.assign(state, { recentExplicit: true, recentStart: start, recentEnd: end,
+    recentPreset: inferRecentPreset(start, end), fromForecast: "" });
+  updateRecentTemperature();
+}
+
 function applyRecentControls() {
   const range = store.recentTemperatureRange();
   const dates = store.recentTemperature.dates;
@@ -587,10 +619,21 @@ function applyRecentControls() {
     elements.recentCenterSlider.value = String(centerIndex);
   }
   elements.recentCenterLabel.textContent = formatIsoDate(center);
-  const unavailableDays = state.recentResult?.unavailableDays || 0;
-  elements.recentAvailability.hidden = !unavailableDays && !state.recentProblem;
-  elements.recentAvailability.textContent = state.recentProblem || (unavailableDays
-    ? `データは${formatIsoDate(range.end)}まで。指定期間の${unavailableDays}日分は未取得です。` : "");
+  const status = observationStatus(range.end);
+  elements.recentAvailability.hidden = false;
+  elements.recentAvailability.classList.toggle("warning", status.stale || !!state.recentProblem);
+  elements.recentAvailability.textContent = [state.recentProblem, ...status.lines].filter(Boolean).join("\n");
+  const days = state.recentResult?.expectedDays;
+  elements.recentLatest.disabled = !!days && state.recentEnd === range.end;
+  elements.recentLatest.textContent = days ? "取得済み最終日まで表示" : "取得済みの直近30日を表示";
+  elements.recentPrev.disabled = !days || addDays(state.recentStart, -days) < range.start;
+  elements.recentNext.disabled = !days || addDays(state.recentEnd, days) > todayInJapan();
+  elements.forecastComparisonNote.hidden = !state.fromForecast;
+  elements.forecastComparisonNote.textContent = state.fromForecast;
+  document.querySelectorAll("[data-metric]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.metric === state.metric);
+    btn.setAttribute("aria-pressed", String(btn.dataset.metric === state.metric));
+  });
   elements.recentControlNote.textContent = [
     "5日は前後2日を含む計5日で、気象庁の「前3か月間の気温経過」と同じ中心日に合わせます。",
     "初期表示・過去1か月は日本時間の今日を含む直近30日です。",
@@ -767,21 +810,22 @@ function niceLegendStep(range, unit, mode) {
 function legendValuePosition(value, breaks) {
   const low = breaks[0];
   const high = breaks.at(-1);
-  if (value <= low) return 100;
-  if (value >= high) return 0;
+  const levels = breaks.length + 1;
+  if (value <= low) return 100 * (1 - 1 / levels);
+  if (value >= high) return 100 / levels;
   for (let index = 0; index < breaks.length - 1; index += 1) {
     const start = breaks[index];
     const end = breaks[index + 1];
     if (value > end) continue;
     const interval = end === start ? 0 : (value - start) / (end - start);
-    const palettePosition = (index + interval) / (breaks.length - 1);
+    const palettePosition = (index + 1 + interval) / levels;
     return (1 - palettePosition) * 100;
   }
   return 0;
 }
 
 function formatLegendNumber(value, step, signed) {
-  const maximumFractionDigits = step >= 1 && Number.isInteger(step) ? 0 : step >= 0.1 ? 1 : 2;
+  const maximumFractionDigits = Number.isInteger(value) ? 0 : 2;
   const formatted = new Intl.NumberFormat("ja-JP", { maximumFractionDigits }).format(value).replace("-", "−");
   return signed && value > 0 ? `+${formatted}` : formatted;
 }
@@ -805,11 +849,12 @@ function climateLegendTicks(config, mode) {
   const low = breaks[0];
   const high = breaks.at(-1);
   const step = niceLegendStep(high - low, elementConfig().unit, mode);
-  const candidates = [low, high];
-  const first = Math.ceil((low - step * 1e-9) / step) * step;
-  for (let value = first; value <= high + step * 1e-9; value += step) {
-    candidates.push(Number(value.toFixed(8)));
+  // Tick marks must fall on real class edges, never inside a uniform band.
+  const candidates = [low];
+  for (const value of breaks.slice(1, -1)) {
+    if (value === 0 || (value - candidates.at(-1) >= step && high - value >= step)) candidates.push(value);
   }
+  candidates.push(high);
   const unique = [...new Set(candidates)].map((value) => ({
     value,
     position: legendValuePosition(value, breaks),
@@ -817,7 +862,7 @@ function climateLegendTicks(config, mode) {
   const minimumGap = 5.5;
   const ticks = [unique[0]];
   unique.slice(1, -1).forEach((entry) => {
-    if (entry.position - ticks.at(-1).position >= minimumGap && 100 - entry.position >= minimumGap) ticks.push(entry);
+    if (entry.position - ticks.at(-1).position >= minimumGap && unique.at(-1).position - entry.position >= minimumGap) ticks.push(entry);
   });
   ticks.push(unique.at(-1));
   return ticks.map((entry) => ({
@@ -847,7 +892,7 @@ function renderClimateLegendTicks(ticks) {
 function updateClimateLegend() {
   const config = activeRasterLegend();
   if (!config?.colors?.length) throw new Error(`凡例がありません: ${state.element}/${state.month}/${state.mode}`);
-  const stops = config.colors.map((color, index) => `${color} ${(index / (config.colors.length - 1)) * 100}%`).join(",");
+  const stops = colorBands(config.colors);
   const labels = legendLabels(config, state.mode);
   const title = config.title || (state.mode === "difference" ? "30年平均値の更新差" : elementConfig().name);
   const ticks = climateLegendTicks(config, state.mode);
@@ -859,19 +904,32 @@ function updateClimateLegend() {
   [elements.legendLow.textContent, elements.legendMiddle.textContent, elements.legendHigh.textContent] = labels;
 }
 
+function colorBands(colors) {
+  return colors.map((color, i) => color + " " + (100 * i / colors.length) + "% " + (100 * (i + 1) / colors.length) + "%").join(",");
+}
+
+function recentLegend() {
+  if (state.metric === "anomaly") return TEMPERATURE_ANOMALY_LEGEND;
+  return {
+    title: state.metric === "observedMean" ? "期間平均気温" : "同期間の平年気温", unit: "℃",
+    breaks: [-15, -10, -5, 0, 5, 10, 15, 20, 25, 30, 35],
+    colors: ["#422777","#3655a5","#2985bc","#55b9e3","#a3e2ef","#b6e3b4","#f4eda4","#ffcf6d","#fe974d","#eb573b","#b81c38","#730f3b"],
+  };
+}
+
 function recentLegendTicks() {
-  return [-5, -3, -2, -1, 0, 1, 2, 3, 5].map((value) => ({
-    value,
-    position: legendValuePosition(value, TEMPERATURE_ANOMALY_LEGEND.breaks),
-    label: value > 0 ? `+${value}` : String(value).replace("-", "−"),
+  const { breaks } = recentLegend();
+  const values = state.metric === "anomaly" ? [-5,-3,-2,-1,0,1,2,3,5] : breaks;
+  return values.map(value => ({
+    value, position: legendValuePosition(value, breaks),
+    label: (value === breaks[0] ? "≤" : value === breaks.at(-1) ? ">" : "")
+      + formatLegendNumber(value, 1, state.metric === "anomaly"),
   }));
 }
 
 function updateRecentLegend() {
-  const config = TEMPERATURE_ANOMALY_LEGEND;
-  const stops = config.colors.map(
-    (color, index) => `${color} ${(index / (config.colors.length - 1)) * 100}%`,
-  ).join(",");
+  const config = recentLegend();
+  const stops = colorBands(config.colors);
   const ticks = recentLegendTicks();
   elements.climateLegend.style.background = `linear-gradient(to top,${stops})`;
   elements.climateLegendTitle.textContent = config.title;
@@ -881,9 +939,9 @@ function updateRecentLegend() {
     `${config.title}（${config.unit}）の凡例。${ticks.map((tick) => tick.label).join("、")}`,
   );
   renderClimateLegendTicks(ticks);
-  elements.legendLow.textContent = "−5℃以下";
+  elements.legendLow.textContent = ticks.at(0).label + "℃";
   elements.legendMiddle.textContent = "0℃";
-  elements.legendHigh.textContent = "+5℃超";
+  elements.legendHigh.textContent = ticks.at(-1).label + "℃";
 }
 
 function climateSubtitle() {
@@ -907,6 +965,7 @@ function updateClimateControlNote() {
   const definition = [
     config.definition,
     ["203", "610"].includes(state.element) ? config.qualityNote : "",
+    state.element === "501" ? "積雪は地形の影響が大きい参考値です。地図で地点を選ぶと推定に使った観測所との距離を確認できます。" : "",
   ].filter(Boolean).join(" ");
   const difference = "更新差は25年間が重なる30年平均同士の差で、30年間の変化量そのものではありません。";
   elements.climateControlNote.textContent = `${definition}${definition ? " " : ""}${difference}`;
@@ -922,7 +981,7 @@ function updateClimate() {
     return;
   }
   const path = store.climateRasterPath(state);
-  map.setClimateRaster(path, store.climateManifest.rasters.render, state.climateOpacity);
+  map.setClimateRaster(path, store.climateManifest.rasters.render, state.climateOpacity, store, state);
   updateClimateLegend();
   updateClimateControlNote();
   renderSelected();
@@ -930,14 +989,308 @@ function updateClimate() {
   syncUrl();
 }
 
+function normalizedSearch(value) {
+  return value.normalize("NFKC").replace(/\s+/g, "").replace(/[ぁ-ゖ]/g, ch => String.fromCodePoint(ch.codePointAt(0) + 96));
+}
+
+function findPlaces(query, stations, cities) {
+  const key = normalizedSearch(query);
+  if (!key) return [];
+  const candidates = [
+    ...stations.map(({ station_id: stationId, name, prefecture: pref, lat, lon }) => ({ stationId, name, pref, lat, lon })),
+    ...cities,
+  ];
+  const score = item => {
+    const fields = [item.name, item.pref + item.name, item.kana || "", item.stationId || item.id].map(normalizedSearch);
+    if (fields.includes(key)) return 0;
+    if (fields.some(field => field.startsWith(key))) return 1;
+    return fields.some(field => field.includes(key)) ? 2 : 3;
+  };
+  return candidates.map(item => ({ item, rank: score(item) })).filter(pair => pair.rank < 3)
+    .sort((a,b) => a.rank - b.rank).map(pair => pair.item);
+}
+
+function nearestStation(place) {
+  let nearest = null;
+  const rad = Math.PI / 180;
+  for (const station of store.recentTemperature?.stations || []) {
+    const a = Math.sin((station.lat - place.lat)*rad/2) ** 2
+      + Math.cos(place.lat*rad)*Math.cos(station.lat*rad)*Math.sin((station.lon - place.lon)*rad/2) ** 2;
+    const km = 12742 * Math.asin(Math.sqrt(a));
+    if (!nearest || km < nearest.km) nearest = { station, km };
+    if (station.station_id === place.stationId) return { station, km };
+  }
+  return nearest;
+}
+
+let searchSequence = 0;
+async function searchLocations() {
+  const token = ++searchSequence;
+  const key = elements.placeQuery.value.trim();
+  elements.placeResults.replaceChildren();
+  elements.placeResults.hidden = true;
+  elements.searchStatus.hidden = !key;
+  if (!key) return;
+  elements.searchStatus.textContent = "検索中…";
+  let cities = [], error = "";
+  try { cities = await store.municipalities(); }
+  catch { error = "市区町村を読み込めません。観測地点のみ検索。"; }
+  if (token !== searchSequence) return;
+  const matches = findPlaces(key, store.recentTemperature.stations, cities);
+  elements.searchStatus.textContent = error + (matches.length ? `${matches.length}件${matches.length > 12 ? "のうち先頭12件を表示。地名を絞ってください" : ""}` : "該当なし。市区町村名か観測地点名で検索してください。");
+  elements.placeResults.hidden = !matches.length;
+  for (const item of matches.slice(0, 12)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${item.name}（${item.pref}）· ${item.stationId ? "観測地点" : "代表点"}`;
+    button.addEventListener("click", () => choosePlace(item));
+    elements.placeResults.append(button);
+  }
+}
+
+function rememberPlace(place) {
+  state.place = place;
+  state.comparing = false;
+  if (!place) {
+    state.recentStation = state.recentStationId = state.selectedMesh = state.meshCode = null;
+    state.regionPinned = false;
+    state.regionCode = state.regionName = state.selectedForecast = null;
+  }
+}
+
+// Preserve the chosen coordinates, not a previous pin or the nearest station's coordinates.
+function locateForMode(mode) {
+  if (!state.place) return;
+  const {lat, lon} = state.place;
+  if (mode === "recent") {
+    state.recentStationId = nearestStation(state.place)?.station.station_id ?? null;
+    state.recentStation = null;
+  } else if (mode === "forecast") {
+    state.regionPinned = false;
+    state.regionCode = state.selectedForecast = null;
+  } else {
+    state.meshCode = meshCodeFromLatLon(lat, lon);
+    state.selectedMesh = null;
+  }
+}
+
+async function choosePlace(place) {
+  searchSequence++;
+  elements.placeQuery.value = "";
+  elements.placeResults.hidden = elements.searchStatus.hidden = true;
+  document.body.classList.remove("settings-open", "detail-collapsed");
+  elements.pointDetailPanel.scrollTop = 0;
+  rememberPlace(place);
+  locateForMode(state.mapMode);
+  map.setView(place.lat, place.lon, 9);
+  if (state.mapMode === "recent") updateRecentTemperature();
+  else if (state.mapMode === "climate") await restoreClimateMesh();
+  else {
+    state.forecastVisible = true;
+    await loadForecastEdition({ fromMesh: true });
+  }
+  if (state.place !== place) return;
+  state.comparing = true;
+  renderSelected();
+  syncUrl();
+}
+
+function stationAnchor(station) {
+  return { name: station.name, pref: station.prefecture, stationId: station.station_id, lat: station.lat, lon: station.lon };
+}
+
+async function restorePlace() {
+  const params = new URLSearchParams(location.search);
+  const city = params.get("city");
+  const xy = params.get("point")?.split(",").map(Number);
+  if (/^\d{6}$/.test(city || "")) {
+    try { state.place = (await store.municipalities()).find(item => item.id === city) || null; }
+    catch { setNotice("市区町村の代表点を読み込めませんでした", "warn"); }
+  }
+  if (!state.place && xy?.length === 2 && xy[0] >= 20 && xy[0] < 46 && xy[1] >= 122 && xy[1] < 155) {
+    state.place = { lat: xy[0], lon: xy[1] };
+  }
+  // Old URLs may combine stale selections. An explicit, mode-specific key always wins.
+  if (state.mapMode === "recent" && state.recentStationId) {
+    const station = store.recentTemperature.stations.find(item => item.station_id === state.recentStationId);
+    if (station && (!state.place || nearestStation(state.place)?.station.station_id !== station.station_id)) state.place = stationAnchor(station);
+  }
+  if (state.mapMode === "climate" && state.meshCode && state.place && meshCodeFromLatLon(state.place.lat, state.place.lon) !== state.meshCode) state.place = null;
+  if (state.place && !state.regionPinned) locateForMode(state.mapMode);
+  state.comparing = params.get("compare") === "1";
+}
+
+function placeName(place) {
+  if (place?.name) return `${place.name}${place.id ? "（市区町村の代表点）" : ""}`;
+  return place ? `北緯${place.lat.toFixed(3)}° 東経${place.lon.toFixed(3)}°` : "";
+}
+
+const comparisonPeriods = new Map();
+function comparisonPeriod(end, days) {
+  const key = end + "/" + days;
+  if (!comparisonPeriods.has(key)) comparisonPeriods.set(key, store.recentTemperaturePeriod(addDays(end, 1 - days), end));
+  return comparisonPeriods.get(key);
+}
+
+let comparisonSequence = 0;
+let lastComparisonKey = "";
+let comparisonPending;
+function renderComparison() {
+  const { place, comparing } = state;
+  elements.placeComparison.hidden = !place;
+  elements.compareBody.hidden = !place || !comparing;
+  elements.compareToggle.setAttribute("aria-expanded", String(Boolean(place && comparing)));
+  elements.compareToggle.textContent = comparing ? "気温の比較を閉じる" : "この場所の気温を比べる";
+  if (!place || !comparing) {
+    comparisonSequence++;
+    lastComparisonKey = "";
+    return;
+  }
+  const key = JSON.stringify([place, state.month, state.window]);
+  if (key === lastComparisonKey) return comparisonPending;
+  lastComparisonKey = key;
+  const token = ++comparisonSequence;
+  const mesh = meshCodeFromLatLon(place.lat, place.lon);
+  const month = state.month <= 12 ? state.month : currentMonth;
+  const period = state.window;
+  elements.compareTitle.textContent = placeName(place);
+  elements.compareClimate.textContent = elements.compareForecast.textContent = "読み込み中…";
+  elements.compareRows.replaceChildren();
+  const { station, km } = nearestStation(place);
+  const end = store.recentTemperatureRange().end;
+  elements.compareStation.textContent = `${station.name}（${station.prefecture}）${km > 0.05 ? ` · 約${km.toFixed(1)}km先` : ""}\n${formatIsoDate(end)}まで · 有効日8割以上`;
+  for (const days of [7, 30, 90]) {
+    const result = comparisonPeriod(end, days);
+    const point = result.points.find(p => p.stationId === station.station_id);
+    const tr = document.createElement("tr");
+    for (const text of [`${days}日`, point?.observedMeanText, point?.normalMeanText, point?.anomalyText]) {
+      const td = document.createElement("td");
+      td.textContent = text ?? "—";
+      tr.append(td);
+    }
+    elements.compareRows.append(tr);
+  }
+  const describe = async (node, read) => {
+    try {
+      const text = await read();
+      if (token === comparisonSequence) node.textContent = text;
+    } catch {
+      if (token === comparisonSequence) node.textContent = "読み込めません。比較を開き直してください。";
+    }
+  };
+  comparisonPending = Promise.all([
+    describe(elements.compareClimate, async () => {
+      await store.loadElement("201");
+      const record = await store.meshRecord(mesh, "201");
+      const value = record?.values[period]?.[month];
+      return Number.isFinite(value)
+        ? `${month}月の平均気温 ${value.toFixed(2)}℃\n${period.replace("_","–")}年 · 独自算出 ${mesh}`
+        : "この場所には1kmデータがありません";
+    }),
+    describe(elements.compareForecast, async () => {
+      await store.ensureSeason();
+      const product = store.seasonLatest.products.P1M;
+      const term = product?.elements.temperature.terms.find(t => t.id === "0");
+      const code = store.latestRegion(place.lat, place.lon)?.properties.code;
+      const region = term?.regions[code];
+      if (!region) return "この場所の予報はありません";
+      const latest = effectiveForecastStatus(product, "P1M", term, region) === "available";
+      const [low, normal, high] = region.probabilities;
+      return `${latest ? "" : "更新待ち・過去の発表\n"}${region.forecast_region_name} · ${formatJst(product.report_datetime)}発表\n${formatJst(term.start, false)}〜${formatJst(term.end, false)}\n低い ${low}%　平年並 ${normal}%　高い ${high}%`;
+    }),
+  ]);
+  return comparisonPending;
+}
+
+let snowSequence = 0;
+async function renderSnow(record) {
+  const token = ++snowSequence;
+  const node = elements.snowSupport;
+  node.hidden = state.element !== "501" || !record;
+  if (node.hidden) return;
+  node.textContent = "推定に使った観測所を確認中…";
+  node.classList.remove("warning");
+  try {
+    const support = await store.snowSupport();
+    if (token !== snowSequence) return;
+    const { centerLat, centerLon } = meshBounds(record.meshCode);
+    const lat = Number(centerLat.toFixed(6)), lon = Number(centerLon.toFixed(6));
+    const descriptions = [state.window, state.window === OLD_WINDOW ? NEW_WINDOW : OLD_WINDOW].map(w => {
+      const list = support.windows[w][state.month - 1].map(index => {
+        const s = support.stations[index];
+        const km = 111 * Math.hypot(s.lat - lat, (s.lon - lon) * Math.cos(37*Math.PI/180));
+        return { km, name: s.name };
+      }).sort((a,b) => a.km - b.km);
+      const first = list[0];
+      return { ...first, text: `${w.replace("_","–")}年　${first.name} 約${first.km.toFixed(1)}km` };
+    });
+    const far = descriptions.some(d => d.km >= 20);
+    node.classList.toggle("warning", far);
+    const lines = ["推定に使った最寄りの観測所（概算）", ...descriptions.map(d => d.text)];
+    if (state.month === 13) {
+      const peak = Math.max(...Array.from({length:12}, (_,i) => record.values[state.window][i+1]));
+      lines.push(`年値は全月が有効な観測所の月平均の最大を別に内挿。ここでの月別最大は${peak.toFixed(2)}cm（${state.window.replace("_","–")}年）。`);
+    }
+    if (far) lines.push("最寄りの観測所まで20km以上ある期間があります。地形や標高で積雪が変わるため参考値です。");
+    node.textContent = lines.join("\n");
+  } catch {
+    if (token === snowSequence) node.textContent = "観測所までの距離を確認できません。積雪の推定値は参考としてご覧ください。";
+  }
+}
+
+function forecastWindow(context, range = store.recentTemperatureRange()) {
+  const { term, canOverlay } = context;
+  if (!canOverlay || !term || !range) return { reason: "対象期間のある予報を表示してください。" };
+  const regional = state.forecastProduct === "WARM" && term.id === "1";
+  if (regional && (!state.selectedForecast || !state.regionPinned)) return {reason: "梅雨の時期は地域ごとに異なります。地図で予報地域を固定してください。"};
+  const region = state.regionPinned && state.selectedForecast;
+  const start = todayInJapan(new Date(region?.start || term.start));
+  const end = todayInJapan(new Date(region?.end || term.end));
+  if (start < range.start) return {reason: `実況の保存範囲外です（${formatIsoDate(range.start)}以降）。`};
+  if (end > range.end) return {reason: `期間全体の実況は${formatIsoDate(end)}分の反映後に表示できます。`};
+  const days = inclusiveDayCount(start, end);
+  if (days < 1 || days > 93) return {reason: "実況は1〜93日間の範囲で表示できます。"};
+  return {start, end};
+}
+
+function renderForecastLink(context) {
+  const {reason} = forecastWindow(context);
+  elements.forecastRecent.disabled = Boolean(reason);
+  elements.forecastRecentNote.textContent = reason || "同期間の気温平年差を地点別に表示します。地域予報の的中判定はできません。";
+}
+
+async function openForecastPeriod() {
+  const context = forecastContext(false);
+  const {start, end, reason} = forecastWindow(context);
+  if (reason) return;
+  Object.assign(state, { recentStart: start, recentEnd: end, recentExplicit: true, metric: "anomaly",
+    recentPreset: inferRecentPreset(start, end), fromForecast: `${formatJst(context.product.report_datetime)}発表の${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}と同じ期間です。表示は各地点の気温平年差です。地域予報の的中判定には使えません。` });
+  document.body.classList.remove("settings-open");
+  await switchMapMode("recent");
+  setNotice("予報と同じ期間の気温平年差を表示しています。地域予報の的中判定ではありません。");
+}
+
+function changeMetric(metric) {
+  if (!Object.hasOwn(METRICS, metric)) return;
+  state.metric = metric;
+  updateRecentTemperature();
+}
+
 function renderRecentSelection() {
+  renderComparison();
   const point = state.recentStation;
-  document.body.classList.toggle("has-selection", Boolean(point));
+  elements.recentUnpin.hidden = !point && !state.place;
+  elements.recentPrimaryLabel.textContent = METRICS[state.metric];
+  elements.observedLabel.textContent = state.metric === "observedMean" ? "平年差" : "期間平均";
+  elements.normalLabel.textContent = state.metric === "normalMean" ? "平年差" : "同期間の平年";
+  document.body.classList.toggle("has-selection", Boolean(point || state.place));
   document.body.classList.remove("has-preview");
   syncDetailToggle();
   if (!point) {
     elements.recentStationId.textContent = "地点を選択";
-    elements.recentStationName.textContent = "地図の四角に触れると値を確認できます";
+    elements.recentStationName.textContent = state.place
+      ? placeName(state.place) + " · 最寄りの観測地点はこの期間の有効値なし"
+      : "地図の四角に触れると値を確認できます";
     elements.recentAnomalyValue.textContent = "--";
     elements.recentPeriodLabel.textContent = recentPeriodText();
     elements.recentObservedMean.textContent = "--";
@@ -947,15 +1300,16 @@ function renderRecentSelection() {
     return;
   }
   elements.recentStationId.textContent = [
+    state.place && !state.place.stationId ? `${state.place.name || "選択位置"}から約${nearestStation(state.place).km.toFixed(1)}km` : "",
     `観測所 ${point.stationId}`,
     point.stationType === "amedas" ? "アメダス" : "気象台等",
     `標高 ${point.elevationM.toFixed(1)}m`,
-  ].join("｜");
+  ].filter(Boolean).join("｜");
   elements.recentStationName.textContent = point.name;
-  elements.recentAnomalyValue.textContent = point.anomalyText;
+  elements.recentAnomalyValue.textContent = point[state.metric + "Text"];
   elements.recentPeriodLabel.textContent = recentPeriodText();
-  elements.recentObservedMean.textContent = point.observedMeanText;
-  elements.recentNormalMean.textContent = point.normalMeanText;
+  elements.recentObservedMean.textContent = state.metric === "observedMean" ? point.anomalyText : point.observedMeanText;
+  elements.recentNormalMean.textContent = state.metric === "normalMean" ? point.anomalyText : point.normalMeanText;
   elements.recentValidDays.textContent = `${point.validDays}/${point.expectedDays}日`;
   elements.recentStationNote.textContent = point.normalMethod === "official_daily_full_period"
     ? "平年側は気象庁の日別平年値を対象5日間で平均した独自集計。地点間は補間していません。"
@@ -964,6 +1318,7 @@ function renderRecentSelection() {
 
 function selectRecentStation(point, pan = false) {
   if (state.mapMode !== "recent") return;
+  if (Number.isFinite(point.lat)) rememberPlace({ name: point.name, stationId: point.stationId, lat: point.lat, lon: point.lon });
   state.recentStation = point;
   state.recentStationId = point.stationId;
   map.selectRecentStation(point.stationId, pan);
@@ -973,7 +1328,8 @@ function selectRecentStation(point, pan = false) {
 }
 
 function clearRecentSelection() {
-  if (!state.recentStation) return;
+  if (!state.recentStation && !state.place) return;
+  rememberPlace(null);
   state.recentStation = null;
   state.recentStationId = null;
   map.selectRecentStation(null);
@@ -984,6 +1340,7 @@ function clearRecentSelection() {
 function setRecentPreset(preset) {
   const range = store.recentTemperatureRange();
   const end = todayInJapan();
+  state.fromForecast = "";
   state.recentPreset = preset;
   state.recentExplicit = true;
   if (preset === "5day") {
@@ -1039,13 +1396,14 @@ function updateRecentTemperature() {
     state.recentStation = result.points.find(
       (point) => point.stationId === state.recentStationId,
     ) || null;
-    if (!state.recentStation) state.recentStationId = null;
+    if (!state.recentStation && !state.place) state.recentStationId = null;
   }
   clearPreview({ render: false });
   map.selectMesh(null, null);
   map.setClimateOpacity(0);
   map.setSeasonOverlay(store.regions, null, false);
-  map.setRecentTemperature(result.points, true);
+  const legend = recentLegend();
+  map.setRecentTemperature(result.points.map(point => ({ ...point, mapValue: point[state.metric], mapLegend: legend })), true);
   map.selectRecentStation(state.recentStation?.stationId || null);
   updateRecentLegend();
   elements.seasonLegend.hidden = true;
@@ -1069,7 +1427,11 @@ async function switchMapMode(mode) {
   if (state.mapMode === "forecast") {
     forecastRequest++;
   }
+  if (state.mapMode === "forecast" && !state.place && state.regionPinned) {
+    state.recentStationId = state.recentStation = state.meshCode = state.selectedMesh = null;
+  }
   state.mapMode = mode;
+  locateForMode(mode);
   document.body.classList.toggle("recent-view", mode === "recent");
   document.body.classList.toggle("forecast-view", mode === "forecast");
   elements.sourceStatus.title = mode === "recent"
@@ -1160,6 +1522,7 @@ function updateForecast() {
   elements.seasonLegend.hidden = !showReason && !state.forecastVisible;
   elements.seasonKeys.hidden = showReason;
   renderSeasonStatus(context);
+  renderForecastLink(context);
   renderSelected();
   updateStatus();
   applyControls();
@@ -1193,9 +1556,9 @@ function updateStatus() {
       elements.mapInfoSecondary.textContent = "実況値｜期間を選び直してください";
       return;
     }
-    elements.mapInfoPrimary.textContent = `平均気温の平年差｜${recentPeriodText()}`;
+    elements.mapInfoPrimary.textContent = `${recentLegend().title}｜${recentPeriodText()}`;
     elements.mapInfoSecondary.textContent = `${state.recentResult?.points.length || 0}/${manifest.station_count}地点｜1991–2020平年値`
-      + (state.recentResult?.unavailableDays ? `｜データは${formatIsoDate(manifest.observation_end)}まで` : "");
+      + (state.recentResult?.unavailableDays ? `｜${observationStatus(manifest.observation_end).lines.join("・")}` : "");
     return;
   }
   if (state.mapMode === "climate") {
@@ -1244,7 +1607,11 @@ function selectForecastRegion(lat, lon, pinned = true, class15Code = null) {
   state.regionName = feature?.properties.name || null;
   state.regionPinned = pinned && Boolean(feature);
   state.selectedForecast = context.term.regions[state.regionCode] || null;
-  if (pinned) document.body.classList.remove("settings-open");
+  if (pinned) {
+    rememberPlace(feature ? { lat, lon } : null);
+    document.body.classList.remove("settings-open");
+  }
+  renderForecastLink(context);
   renderSelected();
   if (state.forecastProduct === "WARM") refreshRegionalPeriod();
   if (pinned) syncUrl();
@@ -1268,9 +1635,12 @@ async function loadForecastEdition({ fromMesh = false } = {}) {
       state.element = "201";
       populateMonths();
     }
-    if (fromMesh && !state.regionPinned && state.meshCode) {
-      const bounds = meshBounds(state.meshCode);
-      const feature = store.regionAtLatLon(bounds.centerLat, bounds.centerLon);
+    if (state.regionPinned && state.place && store.regionAtLatLon(state.place.lat, state.place.lon)?.properties.code !== state.regionCode) {
+      state.place = null;
+    }
+    if (fromMesh && !state.regionPinned && (state.place || state.meshCode)) {
+      const bounds = state.place || meshBounds(state.meshCode);
+      const feature = store.regionAtLatLon(bounds.lat ?? bounds.centerLat, bounds.lon ?? bounds.centerLon);
       state.regionCode = feature?.properties.code || null;
       state.regionPinned = Boolean(state.regionCode);
     }
@@ -1326,6 +1696,11 @@ async function selectAtLatLon(lat, lon, options = {}) {
     setNotice("この1kmメッシュには気候値がありません（海域など）", "warn");
     return;
   }
+  if (!options.quiet || !state.place) {
+    const compare = Boolean(options.quiet && state.comparing);
+    rememberPlace({lat, lon});
+    state.comparing = compare;
+  }
   state.meshCode = code;
   state.selectedMesh = record;
   document.body.classList.remove("settings-open");
@@ -1336,6 +1711,7 @@ async function selectAtLatLon(lat, lon, options = {}) {
 }
 
 function clearPinnedSelection() {
+  rememberPlace(null);
   selectionSequence += 1;
   selectionPending = false;
   clearPreview({ render: false });
@@ -1352,12 +1728,13 @@ function renderSelected() {
     renderRecentSelection();
     return;
   }
+  renderComparison();
   if (state.mapMode === "forecast") {
-    document.body.classList.toggle("has-selection", Boolean(state.regionCode));
+    document.body.classList.toggle("has-selection", Boolean(state.regionCode || state.place));
     document.body.classList.remove("has-preview");
     syncDetailToggle();
     elements.pointChartSection.hidden = true;
-    elements.forecastUnpin.hidden = !state.regionPinned;
+    elements.forecastUnpin.hidden = !state.regionPinned && !state.place;
     const context = forecastContext(false);
     const forecast = context.canOverlay ? context.term?.regions?.[state.regionCode] : null;
     elements.forecastRegion.textContent = forecast?.forecast_region_name || context.reason
@@ -1373,18 +1750,19 @@ function renderSelected() {
     ? { kind: "pinned", status: "ready", record: pinnedRecord, meshCode: pinnedRecord.meshCode }
     : preview ? { kind: "preview", ...preview } : null;
   const record = selection?.record || null;
-  document.body.classList.toggle("has-selection", Boolean(pinnedRecord));
+  renderSnow(record);
+  document.body.classList.toggle("has-selection", Boolean(pinnedRecord || state.place));
   document.body.classList.toggle("has-preview", Boolean(preview));
   syncDetailToggle();
-  elements.pointUnpin.hidden = selection?.kind !== "pinned";
+  elements.pointUnpin.hidden = selection?.kind !== "pinned" && !state.place;
   elements.pointChartSection.hidden = selection?.kind !== "pinned" || !record;
 
   if (!selection) {
     elements.pointState.dataset.state = "idle";
-    elements.pointState.textContent = "カーソルで確認・クリックで固定";
+    elements.pointState.textContent = state.place ? "選択位置" : "カーソルで確認・クリックで固定";
     elements.meshCode.textContent = "地点未選択";
     elements.meshValue.textContent = "--";
-    elements.meshPeriod.textContent = "地図上のカーソル位置を表示します";
+    elements.meshPeriod.textContent = state.place ? "この位置の1kmデータは表示できません" : "地図上のカーソル位置を表示します";
     elements.meshCoords.textContent = "海域には値を表示しません";
     elements.windowOldValue.textContent = "--";
     elements.windowNewValue.textContent = "--";
@@ -1457,7 +1835,7 @@ async function processHover() {
 }
 
 function scheduleHover(latlng) {
-  if (!state.initialized || state.selectedMesh || selectionPending || !supportsLivePreview()) {
+  if (!state.initialized || state.selectedMesh || state.place || selectionPending || !supportsLivePreview()) {
     if (state.preview) clearPreview();
     return;
   }
@@ -1525,7 +1903,13 @@ function buildUrl({ share = false } = {}) {
       url.searchParams.set("start", state.recentStart);
       url.searchParams.set("end", state.recentEnd);
     }
+    if (state.metric !== "anomaly") url.searchParams.set("metric", state.metric);
     if (state.recentStationId) url.searchParams.set("station", state.recentStationId);
+  }
+  if (state.place) {
+    if (state.place.id) url.searchParams.set("city", state.place.id);
+    else if (!state.place.stationId || state.mapMode !== "recent") url.searchParams.set("point", [state.place.lat, state.place.lon].join(","));
+    if (state.comparing) url.searchParams.set("compare", "1");
   }
   const view = map.viewState();
   url.searchParams.set("z", view.zoom);
@@ -1616,6 +2000,21 @@ function setDetailPanelCollapsed(collapsed) {
 }
 
 function bindControls() {
+  elements.forecastRecent.addEventListener("click", openForecastPeriod);
+  elements.placeQuery.addEventListener("input", searchLocations);
+  elements.placeQuery.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") {
+      elements.placeQuery.value = "";
+      searchLocations();
+    }
+    if (event.key === "Enter" && !elements.placeResults.hidden) elements.placeResults.querySelector("button")?.click();
+  });
+  elements.compareToggle.addEventListener("click", () => {
+    state.comparing = !state.comparing;
+    syncUrl();
+    return renderComparison();
+  });
   elements.settingsToggle.addEventListener("click", () => document.body.classList.toggle("settings-open"));
   elements.settingsClose.addEventListener("click", () => document.body.classList.remove("settings-open"));
   elements.detailClose.addEventListener("click", () => {
@@ -1633,6 +2032,11 @@ function bindControls() {
   document.querySelectorAll("[data-recent-preset]").forEach((button) => button.addEventListener("click", () => {
     setRecentPreset(button.dataset.recentPreset);
   }));
+  elements.recentLatest.addEventListener("click", () => showPeriod(store.recentTemperatureRange().end, state.recentResult?.expectedDays ?? 30));
+  elements.recentPrev.addEventListener("click", () => showPeriod(addDays(state.recentStart, -1), state.recentResult.expectedDays));
+  elements.recentNext.addEventListener("click", () => showPeriod(addDays(state.recentEnd, state.recentResult.expectedDays), state.recentResult.expectedDays));
+  elements.recentUnpin.addEventListener("click", clearRecentSelection);
+  document.querySelectorAll("[data-metric]").forEach(btn => btn.addEventListener("click", () => changeMetric(btn.dataset.metric)));
   elements.recentApply.addEventListener("click", () => {
     const range = store.recentTemperatureRange();
     const start = elements.recentStart.value;
@@ -1646,6 +2050,7 @@ function bindControls() {
       setNotice("任意期間は93日以内にしてください", "error");
       return;
     }
+    state.fromForecast = "";
     state.recentExplicit = true;
     state.recentStart = start;
     state.recentEnd = end;
@@ -1656,6 +2061,7 @@ function bindControls() {
     const dates = store.recentTemperature.dates;
     const centerIndex = Number(elements.recentCenterSlider.value);
     state.recentExplicit = true;
+    state.fromForecast = "";
     state.recentPreset = "5day";
     state.recentStart = dates[centerIndex - 2];
     state.recentEnd = dates[centerIndex + 2];
@@ -1751,7 +2157,7 @@ function bindControls() {
     return loadForecastEdition();
   });
   elements.forecastElement.addEventListener("change", () => switchElement(elements.forecastElement.value));
-  elements.forecastUnpin.addEventListener("click", () => { clearForecastSelection(); syncUrl(); });
+  elements.forecastUnpin.addEventListener("click", () => { rememberPlace(null); clearForecastSelection(); renderForecastLink(forecastContext(false)); syncUrl(); });
   elements.forecastTerm.addEventListener("change", () => {
     state.forecastTerm = elements.forecastTerm.value;
     updateForecast();
@@ -1775,10 +2181,10 @@ function bindControls() {
       if (state.mapMode === "recent") {
         const point = state.recentStation;
         blob = await map.capture({
-          subtitle: `平均気温の平年差｜${recentPeriodText()}`,
+          subtitle: `${recentLegend().title}｜${recentPeriodText()}｜${formatIsoDate(store.recentTemperatureRange().end)}まで反映`,
           detailLines: [
             point
-              ? `${point.name}｜平年差 ${point.anomalyText}｜期間平均 ${point.observedMeanText}`
+              ? `${point.name}｜平年差 ${point.anomalyText}｜期間平均 ${point.observedMeanText}｜平年 ${point.normalMeanText}`
               : `全国 ${state.recentResult.points.length}/${store.recentTemperatureManifest.station_count}地点`,
             "平年：気象庁2020年平年値（1991–2020）",
             state.recentResult.expectedDays === 5
@@ -1787,11 +2193,11 @@ function bindControls() {
             "表示：気象台等＋アメダス（地点間の面的補間なし）",
           ],
           legend: {
-            ...TEMPERATURE_ANOMALY_LEGEND,
+            ...recentLegend(),
             ticks: recentLegendTicks(),
           },
         });
-        filename = `climate-outlook-navi-temperature-anomaly-${state.recentStart}-${state.recentEnd}.png`;
+        filename = `climate-outlook-navi-temperature-${state.metric}-${state.recentStart}-${state.recentEnd}.png`;
       } else if (state.mapMode === "forecast") {
         const context = forecastContext(false);
         blob = await map.capture({
@@ -1816,6 +2222,7 @@ function bindControls() {
           detail,
           "平年値：気象庁観測から独自算出・独自内挿",
           "標高：国土数値情報 G04-a（国土交通省）",
+          ...(state.element === "501" ? ["最深積雪は参考値。年値は全月が有効な観測所の月平均最大を独自内挿。"] : []),
         ];
         blob = await map.capture({
           subtitle: mapPrimaryTitle(),
@@ -1857,6 +2264,7 @@ async function initialize() {
     populateElements();
     initializeRecentState();
     const initialView = parseInitialState();
+    await restorePlace();
     populateMonths();
     document.body.classList.toggle("recent-view", state.mapMode === "recent");
     document.body.classList.toggle("forecast-view", state.mapMode === "forecast");

@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generator_version": "2.0.2",
-  "dataset_id": "climate-baseline-503-284dd43e0d2130f2",
-  "generated_at": "2026-07-17T13:10:40+09:00",
+  "generator_version": "2.1.0",
+  "dataset_id": "climate-baseline-503-cc97e9f80a1a54bb",
+  "generated_at": "2026-12-19T19:38:07+09:00",
   "source": {
     "logical_database_id": "naturewxlab-climate-foundation-db",
     "database_version": "v2.9",
@@ -1641,27 +1641,30 @@
     "render": {
       "projection": "EPSG:3857",
       "native_zoom": 7,
-      "width": 2834,
-      "height": 2776,
+      "pixel_density": 1.25,
+      "sampling": "pixel-center-in-mesh",
+      "breaks": "upper-inclusive",
+      "width": 3550,
+      "height": 3470,
       "bounds": {
         "north": 45.583289756006316,
         "south": 20.385825381874266,
-        "west": 122.89306640625,
-        "east": 154.0283203125
+        "west": 122.87109375,
+        "east": 154.072265625
       },
       "source_mesh_count": 387717,
-      "unique_render_pixels": 369168,
+      "unique_render_pixels": 387717,
       "interior_hole_rule": "surrounded-by-8-render-pixels",
-      "isolated_interior_holes_filled": 593,
+      "isolated_interior_holes_filled": 30,
       "remaining_isolated_interior_holes": 0,
-      "note": "全国表示用の描画縮約。地点値は全1kmメッシュを保持するchunkから取得。"
+      "note": "全国表示は画素中心が属する1kmメッシュの値で色分け。ズーム9以上と地点値はメッシュデータを直接使用。"
     },
     "legends": {
       "monthly": {
         "absolute": {
           "title": "月降雪量",
           "breaks": [
-            0.01,
+            0,
             1,
             5,
             10,
@@ -1814,202 +1817,202 @@
       "1991_2020": {
         "1": {
           "path": "rasters/snowfall_1991_2020_m01.webp",
-          "bytes": 23998,
-          "sha256": "cb4d1507989ca5542566b899230507486d2747b1f8928cceeff5408782ff8ba6"
+          "bytes": 24800,
+          "sha256": "8a472a52534ef7cf439136a20834e1c82eb7425a2492912608b39a6491c1350d"
         },
         "2": {
           "path": "rasters/snowfall_1991_2020_m02.webp",
-          "bytes": 23018,
-          "sha256": "6053101bfc9718aeca18cd988023775a5168f3e1fc0e0ca6c6bad5bf368672e8"
+          "bytes": 23504,
+          "sha256": "24ef08144a3e8e779434de271c3239f8b0e0787295b01952f637d9489a2e105a"
         },
         "3": {
           "path": "rasters/snowfall_1991_2020_m03.webp",
-          "bytes": 22264,
-          "sha256": "a5571208be9aeccbaed4bb55d07869502309c8c9b89856c17a05582a06493bda"
+          "bytes": 22538,
+          "sha256": "fe5cf36bdb8b9e9ef56b2683963bcc632644b921c79cb59c0a61789713eb55f2"
         },
         "4": {
           "path": "rasters/snowfall_1991_2020_m04.webp",
-          "bytes": 18620,
-          "sha256": "a741e4d43b19a51b2ed7b4d2980b10b1ef8a8c1dd2c09891900d8482c4fede3b"
+          "bytes": 18930,
+          "sha256": "9e58d61fc3bf63e42666e12f32049f68f5deec9b6145e8fd92abfda5d20649fb"
         },
         "5": {
           "path": "rasters/snowfall_1991_2020_m05.webp",
-          "bytes": 14802,
-          "sha256": "b9a8c58dd467badfef57cd1a8d3bd34d865078307da4adadd1fde78126e245c9"
+          "bytes": 14722,
+          "sha256": "0906a3c29904345dc3ce514a1bee681f106863485539b965323807221274e8bd"
         },
         "6": {
           "path": "rasters/snowfall_1991_2020_m06.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "7": {
           "path": "rasters/snowfall_1991_2020_m07.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "8": {
           "path": "rasters/snowfall_1991_2020_m08.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "9": {
           "path": "rasters/snowfall_1991_2020_m09.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "10": {
           "path": "rasters/snowfall_1991_2020_m10.webp",
-          "bytes": 14950,
-          "sha256": "ca6996676a24a0f9455dd80ef9bbd2aa178fe5d4a285f3c57ef66d2bb2c4083d"
+          "bytes": 15022,
+          "sha256": "51e5c0852baba6688c8c82e346836641ccd2dbf1d9350bbcb15741941bb8abd6"
         },
         "11": {
           "path": "rasters/snowfall_1991_2020_m11.webp",
-          "bytes": 19516,
-          "sha256": "f915b68971f0c0cd30cc8dacda7714e070d74371e4abcaa0dfa5d64d65da7d6e"
+          "bytes": 19976,
+          "sha256": "dfd65d1860004b53df132830e547fa9970b97657f11d115f29ea856eaa94ecd8"
         },
         "12": {
           "path": "rasters/snowfall_1991_2020_m12.webp",
-          "bytes": 22894,
-          "sha256": "b659d5d05ee34b3b8f4efd16823b2a6f0fdabc4fda2ecb2bd849c6cbc838db2e"
+          "bytes": 23414,
+          "sha256": "6ae3f0eb8c0f91d774a485261288c6dafa3b04d2b79920aa3ab67ea9a5e7828d"
         },
         "13": {
           "path": "rasters/snowfall_1991_2020_m13.webp",
-          "bytes": 23434,
-          "sha256": "86ae8a7fadb0f4be9c73b095a47b2d221653adea6b10db6583d0c47da3559756"
+          "bytes": 24088,
+          "sha256": "bad6c134d2ce6ef54867e4f2a3b39ba0170a49d083e3a918ab68baf4c796620d"
         }
       },
       "1996_2025": {
         "1": {
           "path": "rasters/snowfall_1996_2025_m01.webp",
-          "bytes": 24114,
-          "sha256": "692716a477fe48b24f60c0af9408ad4d2a21cf642d34475909ca7b5ed9082584"
+          "bytes": 24298,
+          "sha256": "b685a8c21ce02b7371c9415a10dbfac76a9991d382fe72b037938a6c337d0f9d"
         },
         "2": {
           "path": "rasters/snowfall_1996_2025_m02.webp",
-          "bytes": 22808,
-          "sha256": "430df6f2f1f0f1fd8b1b4c18fa2e6bf38b8cac02d375a8fdf2ffb73b253b5162"
+          "bytes": 23396,
+          "sha256": "d99ac42df432cc5dc9016e3feb3a26261d50f0ba6f8a3be151ed3371fc84e1f3"
         },
         "3": {
           "path": "rasters/snowfall_1996_2025_m03.webp",
-          "bytes": 21218,
-          "sha256": "25bc18308692c2b6a76ee8bef7f8c0099ff92b37089ec350d2fa4d922aeb37d6"
+          "bytes": 21892,
+          "sha256": "00f7f043c49ac031e0172150e56fbf83d9060ee891ff3ab18a8cb7d35ea6c8ba"
         },
         "4": {
           "path": "rasters/snowfall_1996_2025_m04.webp",
-          "bytes": 17908,
-          "sha256": "7f454da6d71aafd609d5aabc688b757969e55ac45971d3ed9ac176659fa19885"
+          "bytes": 18282,
+          "sha256": "7dd504dd523fec2035cfa59cb703fc2268be8f21c8622721516a1cb9a0e530a6"
         },
         "5": {
           "path": "rasters/snowfall_1996_2025_m05.webp",
-          "bytes": 14120,
-          "sha256": "58bf84b9102109400aed8b997edc1e741b7228ed7961f1d8281b49d983ea6fd4"
+          "bytes": 14038,
+          "sha256": "43657ee8b113264896c950804fd0373eb9a5b0dae6711f07f591dfd0eb68fc98"
         },
         "6": {
           "path": "rasters/snowfall_1996_2025_m06.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "7": {
           "path": "rasters/snowfall_1996_2025_m07.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "8": {
           "path": "rasters/snowfall_1996_2025_m08.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "9": {
           "path": "rasters/snowfall_1996_2025_m09.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "10": {
           "path": "rasters/snowfall_1996_2025_m10.webp",
-          "bytes": 14984,
-          "sha256": "bf1a80a20f8b75f6d30d5101e1eae69ce2c9a6b0c144f39d6e2d4149783dfd59"
+          "bytes": 15088,
+          "sha256": "a1ee5b5bb21e345c7ec6bb9244f6ce7123fff91580890942dd6b279260f8bf2e"
         },
         "11": {
           "path": "rasters/snowfall_1996_2025_m11.webp",
-          "bytes": 19616,
-          "sha256": "f9ecbd37064120af9113c5ea9407e1724fea08ee2fb10ec475a9fe1e51ab31bd"
+          "bytes": 19850,
+          "sha256": "331b824bf4295a069e085db69839c8f9c6d3b1ec02f12bc5c208e72d2f3b0a04"
         },
         "12": {
           "path": "rasters/snowfall_1996_2025_m12.webp",
-          "bytes": 22702,
-          "sha256": "da8c8ba83e3eca4b7cb7ca2fdfb836cf5bb8755a1ff035cad045be2428b9f036"
+          "bytes": 23224,
+          "sha256": "bb013535077f8f745072473f661981fa04b13fe3b5e3f6d0243e2a9c55b7f9ef"
         },
         "13": {
           "path": "rasters/snowfall_1996_2025_m13.webp",
-          "bytes": 23456,
-          "sha256": "3214000344f7ed9f1df275fb043036ec537668e646a7e811f24cf98cd0457a96"
+          "bytes": 23990,
+          "sha256": "98bb7e4d392b40285188b7d6ef72e685344bf75c6b3e086fc1cb98cbec1bf4ec"
         }
       },
       "difference": {
         "1": {
           "path": "rasters/snowfall_difference_m01.webp",
-          "bytes": 16964,
-          "sha256": "3cffb27435d9d20218bcd6e9adc5fdda6adbd22043ed45db5f0ad5da0dac5125"
+          "bytes": 17170,
+          "sha256": "8a45da925128495f877e0bbc1340e11abf1e7a8995cb1cc296638ce21891abb4"
         },
         "2": {
           "path": "rasters/snowfall_difference_m02.webp",
-          "bytes": 16588,
-          "sha256": "bdf31269368d11466a65d3d9d86f529efd4160e220a68f18d320fd5a144b48ef"
+          "bytes": 16824,
+          "sha256": "39ba98ee3406b99eb9b207eea0b9badef7bbb9c8d2b9b2b3749df7f00c6ad294"
         },
         "3": {
           "path": "rasters/snowfall_difference_m03.webp",
-          "bytes": 15620,
-          "sha256": "7ae5d3c3806d4ad420deae1ad9fab6265d3f213694df16c1e88754cac7bf5731"
+          "bytes": 16384,
+          "sha256": "5ccdf1145a618976215e475ee0199a0960c282002b2b71e91c7433a3bbed2820"
         },
         "4": {
           "path": "rasters/snowfall_difference_m04.webp",
-          "bytes": 13808,
-          "sha256": "03a808dad4351177c617ad14eb2cf156f344c6d55688218ec19550d6f2a8960f"
+          "bytes": 13840,
+          "sha256": "5cea07fba2b02bce016fdc7d7f50966d6678b13d53c60e8e5e60985b39057e98"
         },
         "5": {
           "path": "rasters/snowfall_difference_m05.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "6": {
           "path": "rasters/snowfall_difference_m06.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "7": {
           "path": "rasters/snowfall_difference_m07.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "8": {
           "path": "rasters/snowfall_difference_m08.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "9": {
           "path": "rasters/snowfall_difference_m09.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "10": {
           "path": "rasters/snowfall_difference_m10.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "11": {
           "path": "rasters/snowfall_difference_m11.webp",
-          "bytes": 14048,
-          "sha256": "226dc39f013600a12c8b4849e792a73ec579b68b23ba41ef3316916461c3df46"
+          "bytes": 14054,
+          "sha256": "c6913d27a451e38730b50679ae4692e4ca9278e197df34990559e785cce916ee"
         },
         "12": {
           "path": "rasters/snowfall_difference_m12.webp",
-          "bytes": 16218,
-          "sha256": "eaa7ae64c1d629502abc0108dd541276af2c86e60caa21feb16750571e52cd16"
+          "bytes": 16470,
+          "sha256": "2784c008da8af5fe9fcdf1057a523f0c0a6719f7d306c5a7a80785bfc85c60f4"
         },
         "13": {
           "path": "rasters/snowfall_difference_m13.webp",
-          "bytes": 19136,
-          "sha256": "715786fc7775472b462fb94413e531f7d49109157e0c5c2834bb9955504decc2"
+          "bytes": 19614,
+          "sha256": "1145caaa231394efce60fbdc33c62c368dbea7060f3737fe9e0b80f77ba435b5"
         }
       }
     }

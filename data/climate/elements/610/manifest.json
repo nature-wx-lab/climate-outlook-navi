@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generator_version": "2.0.2",
-  "dataset_id": "climate-baseline-610-e7e2eada08fe30a3",
-  "generated_at": "2026-07-17T13:10:40+09:00",
+  "generator_version": "2.1.0",
+  "dataset_id": "climate-baseline-610-0de49311f6831382",
+  "generated_at": "2026-12-19T19:38:07+09:00",
   "source": {
     "logical_database_id": "naturewxlab-climate-foundation-db",
     "database_version": "v2.9",
@@ -1630,20 +1630,23 @@
     "render": {
       "projection": "EPSG:3857",
       "native_zoom": 7,
-      "width": 2834,
-      "height": 2776,
+      "pixel_density": 1.25,
+      "sampling": "pixel-center-in-mesh",
+      "breaks": "upper-inclusive",
+      "width": 3550,
+      "height": 3470,
       "bounds": {
         "north": 45.583289756006316,
         "south": 20.385825381874266,
-        "west": 122.89306640625,
-        "east": 154.0283203125
+        "west": 122.87109375,
+        "east": 154.072265625
       },
       "source_mesh_count": 387717,
-      "unique_render_pixels": 369168,
+      "unique_render_pixels": 387717,
       "interior_hole_rule": "surrounded-by-8-render-pixels",
-      "isolated_interior_holes_filled": 593,
+      "isolated_interior_holes_filled": 30,
       "remaining_isolated_interior_holes": 0,
-      "note": "全国表示用の描画縮約。地点値は全1kmメッシュを保持するchunkから取得。"
+      "note": "全国表示は画素中心が属する1kmメッシュの値で色分け。ズーム9以上と地点値はメッシュデータを直接使用。"
     },
     "legends": {
       "monthly": {
@@ -1728,187 +1731,187 @@
       "1991_2020": {
         "1": {
           "path": "rasters/solar_1991_2020_m01.webp",
-          "bytes": 19328,
-          "sha256": "ab5ab4a4b361ecf27ecb5e75f0f0d20ffec549f90ec2512cc87b0d33848c122a"
+          "bytes": 19216,
+          "sha256": "10f51dbce903b2670f58ab7341422c789e372fae0b3677b04758b72fe7c42ac4"
         },
         "2": {
           "path": "rasters/solar_1991_2020_m02.webp",
-          "bytes": 18792,
-          "sha256": "193504a8ea3785ddf745415f8e0d72e38a13ee8cd0f858f945bb9526f2c0da02"
+          "bytes": 19004,
+          "sha256": "2772a297be1bba81f4398c58a5c41d589abb777c1f581d80ff397ef9e547a724"
         },
         "3": {
           "path": "rasters/solar_1991_2020_m03.webp",
-          "bytes": 19404,
-          "sha256": "85d3ab34dee1b5c90225c01fcf4479b8161530ab40c6c130fcfc83a8bcb1671f"
+          "bytes": 19982,
+          "sha256": "b16fb2d29a068d48d549e755f98b58b912d91ec509a9e7ac7dd4dbbf18d209dc"
         },
         "4": {
           "path": "rasters/solar_1991_2020_m04.webp",
-          "bytes": 16896,
-          "sha256": "8fee8e50262293272cededb5205967fe9b43493ce33131b034f25f90f9d15cc7"
+          "bytes": 17564,
+          "sha256": "2c458ee851777a1002e52b6edd05aa42602626af894bab94deed7936814a66e3"
         },
         "5": {
           "path": "rasters/solar_1991_2020_m05.webp",
-          "bytes": 17734,
-          "sha256": "d4587c86b043eb2b120d6ccb086c13a0122c1546c7ff64c2eb346e8ed82cde31"
+          "bytes": 18434,
+          "sha256": "5854f4cacdca27feb13654ff8cf68644f27a09d925c3421136923a69af16ecd6"
         },
         "6": {
           "path": "rasters/solar_1991_2020_m06.webp",
-          "bytes": 20614,
-          "sha256": "196cca3687647a0a1ab4f77135e7acbb0be152b61bca6f8be6acaf69b4001f8e"
+          "bytes": 21250,
+          "sha256": "6ce87f1d2c74d4bdda9649439a68ff52136dd334d05628a9af1d26bc09a9fa9e"
         },
         "7": {
           "path": "rasters/solar_1991_2020_m07.webp",
-          "bytes": 21998,
-          "sha256": "c379a500394fb8274467bfea6d4b9fa5b757e4dc8df4f6b7c1b5e0250dc376a8"
+          "bytes": 21860,
+          "sha256": "b9c0adfa5332d7cc1b9112c1c13fed4079dabeaa03137eea39fa223229aa6bb8"
         },
         "8": {
           "path": "rasters/solar_1991_2020_m08.webp",
-          "bytes": 21602,
-          "sha256": "1ae4f657f68c7e78ac2b402796bfe5cdb2976c83aba84dfe727b1369ce2ae5fb"
+          "bytes": 22172,
+          "sha256": "5ccbe1a8fdee370579111383bcf0ffbbf8b2876da0b94c37a2aa2192bc6a3b62"
         },
         "9": {
           "path": "rasters/solar_1991_2020_m09.webp",
-          "bytes": 19460,
-          "sha256": "e342ce44b00514fd38741ad04213e1aa48434a810e07086de8900641f492d89b"
+          "bytes": 19890,
+          "sha256": "b49e1073bbfc3dc620eb9a8ced0612c63133e5c9f3da41fd27cbf12a64c270dd"
         },
         "10": {
           "path": "rasters/solar_1991_2020_m10.webp",
-          "bytes": 18182,
-          "sha256": "bc7c077558770c1e54a164748f4c22b970e426f1357ea9d68bbd484a01371058"
+          "bytes": 18442,
+          "sha256": "f348c50b3cbe7f0bf5d3be7865b0e54a61770f063e435d4b3f357e705638d156"
         },
         "11": {
           "path": "rasters/solar_1991_2020_m11.webp",
-          "bytes": 17842,
-          "sha256": "30a093ae99a1eb22c49e74d3889e0be79edc0b535782f5cac98595208f89583d"
+          "bytes": 18378,
+          "sha256": "f9a4af917f4bd3b8fa8180ada54933ab8bdc41470ca649bf458a0b50eb39fc57"
         },
         "12": {
           "path": "rasters/solar_1991_2020_m12.webp",
-          "bytes": 19206,
-          "sha256": "322d6a6a5ec1b6e7898871d4d215660a9e64d081763ff99a6be2ff3199708ff0"
+          "bytes": 19680,
+          "sha256": "c5464555d74318559bedaed04a933b9f98cef87dc1ff00236d3e6907ae004b60"
         }
       },
       "1996_2025": {
         "1": {
           "path": "rasters/solar_1996_2025_m01.webp",
-          "bytes": 19380,
-          "sha256": "b2fe5a4d83f14c95a6f27e8d54a8197590066117471c096d201a42e03bb1c096"
+          "bytes": 19264,
+          "sha256": "dadcbb51b46321721b21ed5c2aaab9dea4de69377c2b5638c2d0dc72f59051b5"
         },
         "2": {
           "path": "rasters/solar_1996_2025_m02.webp",
-          "bytes": 18682,
-          "sha256": "4532842d80f676e1b904fd40c04a966b6a6ac0df12be83007e5c3c2a01f0d596"
+          "bytes": 18876,
+          "sha256": "7c349686dc36ea9fb5d10e6c561273e53680936b433e0dc8b3b6af1832929683"
         },
         "3": {
           "path": "rasters/solar_1996_2025_m03.webp",
-          "bytes": 18446,
-          "sha256": "0b132b43d36617a47ca04ce531abdefae6a860e30a403267b99cc31727fdb6d7"
+          "bytes": 19022,
+          "sha256": "a0cbe0983ce10734b9a24f3446b8e183154c7ef36a1a9b32ae1ec7880e4a136d"
         },
         "4": {
           "path": "rasters/solar_1996_2025_m04.webp",
-          "bytes": 16164,
-          "sha256": "9b93ca82cbf7eba3223ae30ff43de12a0961b9381c77fe706ff7c35d471fc1d8"
+          "bytes": 16708,
+          "sha256": "1e9d205f1db0ea5d971668ee8955f7e3069ea2ac45612812171c51f34d1a45cd"
         },
         "5": {
           "path": "rasters/solar_1996_2025_m05.webp",
-          "bytes": 18092,
-          "sha256": "6915f5c67032193eb4dbd0263d535f5e51ad3cef69a1e86bf1e5a034db1486fa"
+          "bytes": 18878,
+          "sha256": "f922b901668fc80dbd5654064a03fdf5c1f13b7496ba1650c21e9cc9042b6dbb"
         },
         "6": {
           "path": "rasters/solar_1996_2025_m06.webp",
-          "bytes": 20386,
-          "sha256": "16960e6062ae3e06bf215b724f5fe15daee21d7bb2da9338bf743157a26a38ad"
+          "bytes": 20720,
+          "sha256": "ec2da885046940b8d2afaf55e82e2a9538ebce4b69363b5b8d09b8f03d5537db"
         },
         "7": {
           "path": "rasters/solar_1996_2025_m07.webp",
-          "bytes": 21480,
-          "sha256": "8f84227eaff4eafea27cc976101613482dc936e0eca586d116dc8a9315788e44"
+          "bytes": 21312,
+          "sha256": "85de5dae4d98d4b5c3f06abe724e9b3f4baef6a007720c8033fe7544c2ae9b39"
         },
         "8": {
           "path": "rasters/solar_1996_2025_m08.webp",
-          "bytes": 20704,
-          "sha256": "c890ee973e6cc681f48ecea38c948db66a3a37645a0b30a684580dcd2d360e16"
+          "bytes": 21314,
+          "sha256": "f7bd0d7ce14e8b5365d3c8b10ae64534a90f3ea17577eb716b96acdb7edb84e1"
         },
         "9": {
           "path": "rasters/solar_1996_2025_m09.webp",
-          "bytes": 19370,
-          "sha256": "808e43822bf86485af1bcbffeb228e55777d501297ef76e6dbe7619c8c0e6da2"
+          "bytes": 19546,
+          "sha256": "f5542e79be4bc6e569d116e80f00d6ece491b054b1d02b926ca8cbf700ed4aae"
         },
         "10": {
           "path": "rasters/solar_1996_2025_m10.webp",
-          "bytes": 17814,
-          "sha256": "2e44b36ca23ef5601527323652cf8c8ee431e86c23ab3848204694b5117e857c"
+          "bytes": 18344,
+          "sha256": "aee09b89eb18ca1cf6d7ea6fa3ede7f39582054bf494960a567452606c5e85b2"
         },
         "11": {
           "path": "rasters/solar_1996_2025_m11.webp",
-          "bytes": 17856,
-          "sha256": "88fea32600b7288f67b421f4cbe42b52375bafd4192338b7604de565923b2d07"
+          "bytes": 18346,
+          "sha256": "2aed3aedc037032af4b03ef84d649a86928acf7cfa0ff3bd6ef367699225609c"
         },
         "12": {
           "path": "rasters/solar_1996_2025_m12.webp",
-          "bytes": 19492,
-          "sha256": "9f985353dc6309be12a8d3aa0b74fafbc6bddcecde17f117907d12efaa2257f2"
+          "bytes": 19786,
+          "sha256": "c9e3e92a92fe9f5664b7caea8030590ad12619e7541454375ac0571437e7bb16"
         }
       },
       "difference": {
         "1": {
           "path": "rasters/solar_difference_m01.webp",
-          "bytes": 23332,
-          "sha256": "b019434cff676ac74ab082e0deb865116e14f20e392360f28a743ba1403fcee5"
+          "bytes": 24812,
+          "sha256": "83d40ea302072841b479ad57d6c6d5d7ec1c8197e28240e3466cd5fdb8743868"
         },
         "2": {
           "path": "rasters/solar_difference_m02.webp",
-          "bytes": 23952,
-          "sha256": "17d1761e9f4a4fa3238d2e99d77d60f8022ece5de1b6fcab075b745fc5423239"
+          "bytes": 25260,
+          "sha256": "0891a634eb9165def857d0f288f6b7d0862abcdb68cbc243a73a3fa646812f5c"
         },
         "3": {
           "path": "rasters/solar_difference_m03.webp",
-          "bytes": 21414,
-          "sha256": "4b8721b48a67bcc9cf0615281714f50bfffef350819e0cfb2fa586894adea138"
+          "bytes": 22570,
+          "sha256": "faada6ab33098ec682194211edf6125065a69de8ebfd8dfc0007b74a9a03bcb7"
         },
         "4": {
           "path": "rasters/solar_difference_m04.webp",
-          "bytes": 16818,
-          "sha256": "584db560f0acf2a5b5c804c7c95c53121e735b726d575f72f3e8f52011ff8e71"
+          "bytes": 17674,
+          "sha256": "fc048c05c9c6e3d75174646f1da202e7deb3f59e141e7ce3dc688f8ad48d126d"
         },
         "5": {
           "path": "rasters/solar_difference_m05.webp",
-          "bytes": 21188,
-          "sha256": "c30afbc81fec11bb7d6372ad33395570eb8a1635a0a2588c88bcda8e944c7c1c"
+          "bytes": 21988,
+          "sha256": "4e4c076655b6d1ed4b7868741296f2ed72ed6a1b4ca81ca41e8cc34dc3bc05d4"
         },
         "6": {
           "path": "rasters/solar_difference_m06.webp",
-          "bytes": 20896,
-          "sha256": "801b731661b6a590ef61f2518ae4ce2d5c4d2f4d2bc5ddcb6dabc74b2ac70133"
+          "bytes": 21258,
+          "sha256": "b403df7b6fd73e8f09f72ec7520b58d1c58d09d5c4a24a9720dea5cb86847b1d"
         },
         "7": {
           "path": "rasters/solar_difference_m07.webp",
-          "bytes": 21594,
-          "sha256": "ec4bc126e0c62e967875d74245a172f444b36d768b0af952cd2170c3c5aaca8e"
+          "bytes": 21900,
+          "sha256": "a6b3e06bd8a35ebedda042190747189eefd6a5954c47e6cf77fbb0b37f60591f"
         },
         "8": {
           "path": "rasters/solar_difference_m08.webp",
-          "bytes": 22564,
-          "sha256": "118a03c67d824cd900d3c2533fc3337d44bef0850beb85f312e9f5eb23837b23"
+          "bytes": 23504,
+          "sha256": "6d89859eacdafa6d4b268e77949baa2cb9e926ab8b457deb346d20025691a9b4"
         },
         "9": {
           "path": "rasters/solar_difference_m09.webp",
-          "bytes": 22032,
-          "sha256": "fa8b2ed9dfda80b3f6e9c6e8bf5d3680483e485b23abc872800aee5107387aed"
+          "bytes": 23336,
+          "sha256": "ad14fe27e1c18be9b37d6fa231d01e59eacf5f3a8f442ff26c1488a351afe0dc"
         },
         "10": {
           "path": "rasters/solar_difference_m10.webp",
-          "bytes": 24338,
-          "sha256": "0625e4a1780972240364512a4967d5eff04d9f689b1bd68c6f19013bc5cd849f"
+          "bytes": 25608,
+          "sha256": "681b11676255154fb6304ed557fc3d4faeaee84283859c9dff6a45491f983e05"
         },
         "11": {
           "path": "rasters/solar_difference_m11.webp",
-          "bytes": 25182,
-          "sha256": "08498bd444c4ac7cd03d6840568275af6eeab09ab711cdbafd9a13ce85a44b38"
+          "bytes": 26400,
+          "sha256": "1643dad6479ae98b70f9d0649ea668f5b9d3d493de1e531ed5bbf2134677bd2a"
         },
         "12": {
           "path": "rasters/solar_difference_m12.webp",
-          "bytes": 24944,
-          "sha256": "6b8e6c13444789d6c4a5661d87f2b8b26ab0a54b545d3b0258cf4dd4dfaab08f"
+          "bytes": 26146,
+          "sha256": "5ae9766a766bb3cbf761ce317f09592e8cf16b2b25d6a4df22a9542b57604a3a"
         }
       }
     }

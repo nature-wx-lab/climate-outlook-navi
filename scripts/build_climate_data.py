@@ -19,13 +19,13 @@ import os
 import shutil
 import struct
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from PIL import Image
-from scipy import ndimage
 
 
 WINDOWS = ("1991_2020", "1996_2025")
@@ -36,10 +36,16 @@ WINDOW_LABELS = {
 EXPECTED_MESH_COUNT = 387_717
 EXPECTED_PREFIX_COUNT = 176
 VALUE_SCALE = 100
-GENERATOR_VERSION = "2.0.2"
+GENERATOR_VERSION = "2.1.0"
 CATALOG_SCHEMA_VERSION = 1
 RASTER_ZOOM = 7
 RASTER_PADDING = 3
+# At the southern limit (20.4°N) one mesh is ~0.81 world pixels high
+# at z7. Sample at 5/4 density so that no two centers share a pixel.
+RASTER_PIXEL_DENSITY = 1.25
+RASTER_ALIGNMENT = 8  # integer Leaflet bounds even at minZoom=4
+RASTER_SAMPLING = "pixel-center-in-mesh"
+RASTER_BREAKS = "upper-inclusive"
 RASTER_INTERIOR_HOLE_RULE = "surrounded-by-8-render-pixels"
 DIFFERENCE_WORDING = "30年平均値の更新差（1996–2025 − 1991–2020）"
 
@@ -136,7 +142,7 @@ ELEMENTS: dict[str, dict[str, Any]] = {
         "quality_note": "季節予報は地域平均の3階級確率であり、この1km値へ加算しません。",
         "legends": {
             "monthly": {
-                "absolute": legend("月降水量", [0.01, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 700], WATER_COLORS, "0mm", "200mm", "700mm超"),
+                "absolute": legend("月降水量", [0, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 700], WATER_COLORS, "0mm", "200mm", "700mm超"),
                 "difference": legend("30年平均値の更新差", [-400, -300, -200, -100, -50, -20, 20, 50, 100, 200, 300, 400], DIFF_COLORS, "−400mm以下", "0mm", "+400mm超"),
             },
             "annual": {
@@ -170,11 +176,11 @@ ELEMENTS: dict[str, dict[str, Any]] = {
         "schema": 2, "stem": "snowdepth", "quality_note": "雪の観測地点が疎な地域では独自内挿の不確実性が大きくなります。季節予報の降雪量とは直接対応しません。",
         "legends": {
             "monthly": {
-                "absolute": legend("月平均最深積雪", [0.01, 1, 5, 10, 20, 40, 60, 80, 100, 150, 200, 300], SNOW_COLORS, "0cm", "60cm", "300cm超"),
+                "absolute": legend("月平均最深積雪", [0, 1, 5, 10, 20, 40, 60, 80, 100, 150, 200, 300], SNOW_COLORS, "0cm", "60cm", "300cm超"),
                 "difference": legend("30年平均値の更新差", [-100, -75, -50, -25, -10, -2, 2, 10, 25, 50, 75, 100], DIFF_COLORS, "−100cm以下", "0cm", "+100cm超"),
             },
             "annual": {
-                "absolute": legend("年値（最大月平均）", [0.01, 1, 5, 10, 20, 30, 40, 60, 80, 100, 150, 200], SNOW_COLORS, "0cm", "40cm", "200cm超"),
+                "absolute": legend("年値（最大月平均）", [0, 1, 5, 10, 20, 30, 40, 60, 80, 100, 150, 200], SNOW_COLORS, "0cm", "40cm", "200cm超"),
                 "difference": legend("30年平均値の更新差", [-100, -75, -50, -25, -10, -2, 2, 10, 25, 50, 75, 100], DIFF_COLORS, "−100cm以下", "0cm", "+100cm超"),
             },
         },
@@ -187,7 +193,7 @@ ELEMENTS: dict[str, dict[str, Any]] = {
         "quality_note": "雪の観測地点が疎な地域では独自IDW内挿の不確実性が大きくなります。0は欠測ではなく有効値です。",
         "legends": {
             "monthly": {
-                "absolute": legend("月降雪量", [0.01, 1, 5, 10, 20, 40, 60, 100, 150, 200, 250, 300], SNOW_COLORS, "0cm", "60cm", "300cm超"),
+                "absolute": legend("月降雪量", [0, 1, 5, 10, 20, 40, 60, 100, 150, 200, 250, 300], SNOW_COLORS, "0cm", "60cm", "300cm超"),
                 "difference": legend("30年平均値の更新差", [-50, -40, -30, -20, -10, -2, 2, 10, 20, 30, 40, 50], DIFF_COLORS, "−50cm以下", "0cm", "+50cm超"),
             },
             "annual": {
@@ -221,7 +227,7 @@ DTYPES = {
 STAGING_FORBIDDEN_NAMES = {".DS_Store", ".env"}
 STAGING_FORBIDDEN_PARTS = {"__pycache__", ".cache", ".staging", "private", "screenshots"}
 EXPECTED_FIXTURES: dict[str, tuple[tuple[str, int, tuple[float, float]], ...]] = {
-    "201": (("53394611", 7, (26.34, 26.67)), ("53394611", 13, (16.59, 16.75))),
+    "201": (("52386042", 1, (-9.76, -9.99)), ("53394611", 7, (26.34, 26.67)), ("53394611", 13, (16.59, 16.75))),
     "202": (("53394611", 7, (30.03, 30.57)), ("53394611", 13, (20.45, 20.79))),
     "203": (("53394611", 7, (23.43, 23.68)), ("53394611", 13, (13.21, 13.28))),
     "101": (("53394611", 7, (154.81, 157.68)), ("53394611", 13, (1583.43, 1588.96))),
@@ -257,6 +263,10 @@ def generator_config_hash() -> str:
         "catalog_schema_version": CATALOG_SCHEMA_VERSION,
         "raster_zoom": RASTER_ZOOM,
         "raster_padding": RASTER_PADDING,
+        "raster_alignment": RASTER_ALIGNMENT,
+        "raster_pixel_density": RASTER_PIXEL_DENSITY,
+        "raster_sampling": RASTER_SAMPLING,
+        "raster_breaks": RASTER_BREAKS,
         "raster_interior_hole_rule": RASTER_INTERIOR_HOLE_RULE,
         "difference_wording": DIFFERENCE_WORDING,
         "chunk_v1_format": "<8sIIHHHh",
@@ -408,37 +418,57 @@ def write_chunk(path: Path, codes: np.ndarray, lats: np.ndarray, lons: np.ndarra
         handle.write(np.asarray(values, dtype=DTYPES[spec["dtype"]]).tobytes(order="C"))
 
 
+def isolated_interior_holes(owners: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Keep the 8-neighbor repair local to a single transparent interior pixel."""
+    filled = owners >= 0
+    holes = ~filled[1:-1, 1:-1]
+    for dy in range(3):
+        for dx in range(3):
+            if (dy, dx) != (1, 1):
+                holes &= filled[dy:dy + holes.shape[0], dx:dx + holes.shape[1]]
+    y, x = np.nonzero(holes)
+    return y + 1, x + 1
+
+
 def render_geometry(lats: np.ndarray, lons: np.ndarray) -> dict[str, Any]:
-    world_x, world_y = mercator_world(lats.astype(np.float64), lons.astype(np.float64), RASTER_ZOOM)
-    left = math.floor(float(world_x.min())) - RASTER_PADDING
-    right = math.ceil(float(world_x.max())) + RASTER_PADDING + 1
-    top = math.floor(float(world_y.min())) - RASTER_PADDING
-    bottom = math.ceil(float(world_y.max())) + RASTER_PADDING + 1
-    width, height = right - left, bottom - top
-    px = np.rint(world_x - left).astype(np.int32)
-    py = np.rint(world_y - top).astype(np.int32)
-    point_mask = np.zeros((height, width), dtype=bool)
-    point_mask[py, px] = True
-    distance, nearest = ndimage.distance_transform_edt(~point_mask, return_indices=True)
-    render_mask = distance <= 1.35
-    neighbor_kernel = np.ones((3, 3), dtype=np.uint8)
-    neighbor_kernel[1, 1] = 0
-    neighbor_count = ndimage.convolve(
-        render_mask.astype(np.uint8), neighbor_kernel, mode="constant", cval=0
-    )
-    isolated_holes = (~render_mask) & (neighbor_count == 8)
-    isolated_holes_filled = int(np.count_nonzero(isolated_holes))
-    render_mask |= isolated_holes
-    remaining_neighbor_count = ndimage.convolve(
-        render_mask.astype(np.uint8), neighbor_kernel, mode="constant", cval=0
-    )
-    remaining_isolated_holes = int(np.count_nonzero((~render_mask) & (remaining_neighbor_count == 8)))
-    if remaining_isolated_holes:
-        raise ValueError(f"Raster geometry retains {remaining_isolated_holes} isolated interior holes")
-    mask_y, mask_x = np.nonzero(render_mask)
+    # Inverse sampling assigns each pixel to its actual third-order mesh.
+    # Rounding projected centers instead displaced the map half a pixel and
+    # could overwrite one mesh with a second one in the same output pixel.
+    lat, lon = lats.astype(np.float64), lons.astype(np.float64)
+    world_x, world_y = mercator_world(lat, lon, RASTER_ZOOM)
+    density, align = RASTER_PIXEL_DENSITY, RASTER_ALIGNMENT
+    left = math.floor((world_x.min() - RASTER_PADDING) / align) * align
+    right = math.ceil((world_x.max() + RASTER_PADDING) / align) * align
+    top = math.floor((world_y.min() - RASTER_PADDING) / align) * align
+    bottom = math.ceil((world_y.max() + RASTER_PADDING) / align) * align
+    width, height = int((right - left) * density), int((bottom - top) * density)
+    pixel_x = left + (np.arange(width) + 0.5) / density
+    pixel_y = top + (np.arange(height) + 0.5) / density
+    cols = np.array([math.floor(world_to_lon(x, RASTER_ZOOM) * 80) for x in pixel_x])
+    rows = np.array([math.floor(world_to_lat(y, RASTER_ZOOM) * 120) for y in pixel_y])
+    mesh_cols = np.floor(lon * 80).astype(int) - cols.min()
+    mesh_rows = np.floor(lat * 120).astype(int) - rows.min()
+    lookup = np.full((np.ptp(rows) + 1, np.ptp(cols) + 1), -1, dtype=np.int32)
+    lookup[mesh_rows, mesh_cols] = np.arange(lat.size)
+    owners = lookup[np.ix_(rows - rows.min(), cols - cols.min())]
+
+    px = np.floor((world_x - left) * density).astype(np.int32)
+    py = np.floor((world_y - top) * density).astype(np.int32)
+    if not np.array_equal(owners[py, px], np.arange(lat.size)):
+        raise ValueError("Raster pixel does not resolve to its own mesh center")
+
+    hole_y, hole_x = isolated_interior_holes(owners)
+    for y, x in zip(hole_y, hole_x):
+        neighbors = owners[y - 1:y + 2, x - 1:x + 2].ravel()
+        neighbors = neighbors[neighbors >= 0]
+        distances = np.hypot(world_x[neighbors] - pixel_x[x], world_y[neighbors] - pixel_y[y])
+        owners[y, x] = neighbors[distances.argmin()]
+    remaining = len(isolated_interior_holes(owners)[0])
+    if remaining:
+        raise ValueError(f"Raster geometry retains {remaining} isolated interior holes")
+    mask_y, mask_x = np.nonzero(owners >= 0)
     return {
-        "px": px, "py": py, "mask_y": mask_y, "mask_x": mask_x,
-        "nearest_y": nearest[0, mask_y, mask_x], "nearest_x": nearest[1, mask_y, mask_x],
+        "mask_y": mask_y, "mask_x": mask_x, "indices": owners[mask_y, mask_x],
         "width": width, "height": height,
         "bounds": {
             "north": world_to_lat(top, RASTER_ZOOM), "south": world_to_lat(bottom, RASTER_ZOOM),
@@ -447,46 +477,61 @@ def render_geometry(lats: np.ndarray, lons: np.ndarray) -> dict[str, Any]:
         "source_mesh_count": int(lats.size),
         "unique_render_pixels": int(np.unique(py.astype(np.int64) * width + px).size),
         "interior_hole_rule": RASTER_INTERIOR_HOLE_RULE,
-        "isolated_interior_holes_filled": isolated_holes_filled,
-        "remaining_isolated_interior_holes": remaining_isolated_holes,
+        "isolated_interior_holes_filled": len(hole_y),
+        "remaining_isolated_interior_holes": remaining,
     }
 
 
-def render_one(path: Path, data: np.ndarray, config: dict[str, Any], geometry: dict[str, Any]) -> None:
+def render_metadata(geometry: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "projection": "EPSG:3857", "native_zoom": RASTER_ZOOM,
+        "pixel_density": RASTER_PIXEL_DENSITY, "sampling": RASTER_SAMPLING,
+        "breaks": RASTER_BREAKS,
+        "width": geometry["width"], "height": geometry["height"], "bounds": geometry["bounds"],
+        "source_mesh_count": geometry["source_mesh_count"],
+        "unique_render_pixels": geometry["unique_render_pixels"],
+        "interior_hole_rule": geometry["interior_hole_rule"],
+        "isolated_interior_holes_filled": geometry["isolated_interior_holes_filled"],
+        "remaining_isolated_interior_holes": geometry["remaining_isolated_interior_holes"],
+        "note": "全国表示は画素中心が属する1kmメッシュの値で色分け。ズーム9以上と地点値はメッシュデータを直接使用。",
+    }
+
+
+def render_one(path: Path, data: np.ndarray, config: dict[str, Any], geometry: dict[str, Any]) -> dict[str, Any]:
     palette = np.asarray([color_rgba(color) for color in config["colors"]], dtype=np.uint8)
-    bins = np.digitize(data, config["breaks"], right=False)
-    point_colors = np.zeros((geometry["height"], geometry["width"], 4), dtype=np.uint8)
-    point_colors[geometry["py"], geometry["px"]] = palette[bins]
-    rgba = np.zeros_like(point_colors)
-    rgba[geometry["mask_y"], geometry["mask_x"]] = point_colors[
-        geometry["nearest_y"], geometry["nearest_x"]
-    ]
-    Image.fromarray(rgba, mode="RGBA").save(path, "WEBP", lossless=True, method=4)
+    # “以下” includes the first threshold, “超” excludes the last one.
+    bins = np.digitize(data, config["breaks"], right=True)
+    rgba = np.zeros((geometry["height"], geometry["width"], 4), dtype=np.uint8)
+    rgba[geometry["mask_y"], geometry["mask_x"]] = palette[bins[geometry["indices"]]]
+    Image.fromarray(rgba).save(path, "WEBP", lossless=True, method=4)
+    with Image.open(path) as encoded:
+        if not np.array_equal(np.asarray(encoded.convert("RGBA")), rgba):
+            raise ValueError(f"Lossless climate raster verification failed: {path.name}")
+    return {"path": f"rasters/{path.name}", "bytes": path.stat().st_size, "sha256": sha256_path(path)}
 
 
 def render_assets(directory: Path, values: np.ndarray, spec: dict[str, Any], geometry: dict[str, Any]) -> dict[str, Any]:
     directory.mkdir(parents=True, exist_ok=True)
-    files: dict[str, dict[str, Any]] = {window: {} for window in WINDOWS}
-    files["difference"] = {}
-    for window_index, window in enumerate(WINDOWS):
-        for month_index, month in enumerate(spec["months"]):
-            profile = "annual" if month == 13 else "monthly"
-            config = spec["legends"][profile]["absolute"]
-            data = values[window_index, month_index].astype(np.float64) / VALUE_SCALE
-            filename = f"{spec['stem']}_{window}_m{month:02d}.webp"
-            path = directory / filename
-            render_one(path, data, config, geometry)
-            files[window][str(month)] = {"path": f"rasters/{filename}", "bytes": path.stat().st_size, "sha256": sha256_path(path)}
-    for month_index, month in enumerate(spec["months"]):
+    groups = (*WINDOWS, "difference")
+    files: dict[str, dict[str, Any]] = {group: {} for group in groups}
+
+    def write_layer(job: tuple[int, int]) -> dict[str, Any]:
+        index, month = job
+        group = groups[index]
         profile = "annual" if month == 13 else "monthly"
-        config = spec["legends"][profile]["difference"]
-        difference = (
-            values[1, month_index].astype(np.int64) - values[0, month_index].astype(np.int64)
-        ) / VALUE_SCALE
-        filename = f"{spec['stem']}_difference_m{month:02d}.webp"
-        path = directory / filename
-        render_one(path, difference, config, geometry)
-        files["difference"][str(month)] = {"path": f"rasters/{filename}", "bytes": path.stat().st_size, "sha256": sha256_path(path)}
+        if group == "difference":
+            # Subtract in signed hundredths, then scale once for exact ties.
+            raw = values[1, month - 1].astype(np.int64) - values[0, month - 1].astype(np.int64)
+        else:
+            raw = values[index, month - 1]
+        config = spec["legends"][profile]["difference" if group == "difference" else "absolute"]
+        return render_one(directory / f"{spec['stem']}_{group}_m{month:02d}.webp", raw / VALUE_SCALE, config, geometry)
+
+    jobs = [(index, month) for index in range(len(groups)) for month in spec["months"]]
+    # Share one read-only geometry, bound peak memory while encoding and verifying.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for (index, month), entry in zip(jobs, pool.map(write_layer, jobs)):
+            files[groups[index]][str(month)] = entry
     return files
 
 
@@ -620,16 +665,7 @@ def build_element(code: str, spec: dict[str, Any], data_root: Path, output_root:
         "mesh_count": int(codes.size), "mesh_unique_count": int(np.unique(codes).size),
         "value_count": int(values.size), "chunk_format": chunk_format, "chunks": chunks,
         "rasters": {
-            "render": {
-                "projection": "EPSG:3857", "native_zoom": RASTER_ZOOM,
-                "width": geometry["width"], "height": geometry["height"], "bounds": geometry["bounds"],
-                "source_mesh_count": geometry["source_mesh_count"],
-                "unique_render_pixels": geometry["unique_render_pixels"],
-                "interior_hole_rule": geometry["interior_hole_rule"],
-                "isolated_interior_holes_filled": geometry["isolated_interior_holes_filled"],
-                "remaining_isolated_interior_holes": geometry["remaining_isolated_interior_holes"],
-                "note": "全国表示用の描画縮約。地点値は全1kmメッシュを保持するchunkから取得。",
-            },
+            "render": render_metadata(geometry),
             "legends": spec["legends"], "files": raster_files,
         },
         "validation": {

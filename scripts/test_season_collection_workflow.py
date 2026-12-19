@@ -31,7 +31,7 @@ def run_script(name: str) -> str:
 
 
 def condition(name: str, event: str, schedule: str = "", *, refresh: bool = True,
-              observations: bool = True) -> bool:
+              observations: bool = True, visibility: str = "public", outcome: str = "success") -> bool:
     expression = next(
         line.removeprefix("        if: ")
         for line in step(name).splitlines()
@@ -40,6 +40,8 @@ def condition(name: str, event: str, schedule: str = "", *, refresh: bool = True
     for key, value in (
         ("github.event_name", event),
         ("github.event.schedule", schedule),
+        ("github.event.repository.visibility", visibility),
+        ("steps.recent_refresh.outcome", outcome),
         ("inputs.refresh_observations", observations),
         ("inputs.refresh", refresh),
     ):
@@ -79,29 +81,43 @@ git() {
 
 
 class SeasonCollectionWorkflowTests(unittest.TestCase):
-    def test_daily_observations_and_three_conditional_retry_slots(self):
+    def test_morning_observations_and_existing_seasonal_slots(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertEqual(
             re.findall(r'    - cron: "([^"]+)"', text),
-            ["5 6 * * *", "45 5 * * *", "5 7 * * *", "5 9 * * *"],
+            ["23 20 * * *", "43 0 * * *", "45 5 * * *", "5 6 * * *", "5 7 * * *", "5 9 * * *"],
         )
         self.assertIn("cancel-in-progress: false", text)
 
-    def test_observations_run_only_on_daily_or_explicit_manual_refresh(self):
+    def test_observations_run_only_on_daily_conditional_retries_or_explicit_manual_refresh(self):
         name = "Refresh validated recent-temperature derivative"
-        self.assertTrue(condition(name, "schedule", "5 6 * * *"))
-        for cron in ("45 5 * * *", "5 7 * * *", "5 9 * * *"):
+        for cron in ("23 20 * * *", "43 0 * * *", "5 6 * * *", "5 9 * * *"):
+            with self.subTest(cron=cron):
+                self.assertTrue(condition(name, "schedule", cron))
+        for cron in ("45 5 * * *", "5 7 * * *"):
             with self.subTest(cron=cron):
                 self.assertFalse(condition(name, "schedule", cron))
         self.assertFalse(condition(name, "push"))
         self.assertTrue(condition(name, "workflow_dispatch"))
         self.assertFalse(condition(name, "workflow_dispatch", observations=False))
         self.assertFalse(condition(name, "workflow_dispatch", refresh=False))
+        script = run_script(name)
+        self.assertEqual(
+            shell(script, EVENT_NAME="schedule").strip(),
+            "-B scripts/update_recent_temperature_anomaly.py --scheduled",
+        )
+        self.assertEqual(
+            shell(script, EVENT_NAME="workflow_dispatch").strip(),
+            "-B scripts/update_recent_temperature_anomaly.py",
+        )
 
     def test_every_slot_uses_pending_products_only_and_calendar_refresh_is_daily(self):
         name = "Refresh validated seasonal forecast derivative"
-        self.assertTrue(condition(name, "schedule", "45 5 * * *"))
-        self.assertTrue(condition(name, "schedule", "5 6 * * *"))
+        for cron in ("23 20 * * *", "43 0 * * *"):
+            self.assertFalse(condition(name, "schedule", cron))
+        for cron in ("45 5 * * *", "5 6 * * *", "5 7 * * *", "5 9 * * *"):
+            self.assertTrue(condition(name, "schedule", cron))
+        self.assertIn("github.event.schedule == '5 6 * * *'", step(name))
         self.assertFalse(condition(name, "push"))
         self.assertFalse(condition(name, "workflow_dispatch", refresh=False))
         script = run_script(name)
@@ -116,8 +132,8 @@ class SeasonCollectionWorkflowTests(unittest.TestCase):
 
     def test_only_an_entirely_unchanged_probe_can_skip_candidate_validation(self):
         script = run_script("Determine whether candidate validation is needed")
-        self.assertIn("verify_candidate=false", shell(script, SEASON_PROBE="true"))
-        self.assertIn("verify_candidate=true", shell(script, SEASON_PROBE="false"))
+        self.assertIn("verify_candidate=false", shell(script, RETRY_PROBE="true"))
+        self.assertIn("verify_candidate=true", shell(script, RETRY_PROBE="false"))
         for status in (
             " M data/season/history/index.json",
             "?? data/season/collection-state.json",
@@ -127,8 +143,42 @@ class SeasonCollectionWorkflowTests(unittest.TestCase):
             with self.subTest(status=status):
                 self.assertIn(
                     "verify_candidate=true",
-                    shell(script, SEASON_PROBE="true", TEST_STATUS=status),
+                    shell(script, RETRY_PROBE="true", TEST_STATUS=status),
                 )
+
+    def test_observation_redeploy_requires_a_clean_public_schedule_and_full_checks(self):
+        name = "Check for a pending observation deployment"
+        for event in ("push", "workflow_dispatch"):
+            self.assertFalse(condition(name, event))
+        self.assertFalse(condition(name, "schedule", outcome="skipped"))
+        self.assertFalse(condition(name, "schedule", visibility="private"))
+        self.assertTrue(condition(name, "schedule"))
+        self.assertTrue(condition(name, "schedule", outcome="failure"))
+        script = run_script(name)
+        self.assertEqual(shell(script).strip(), "-B scripts/update_recent_temperature_anomaly.py --check-public")
+        self.assertEqual(shell(script, TEST_STATUS=" M data/season/manifest.json"), "")
+        self.assertIn(
+            "verify_candidate=true",
+            shell(run_script("Determine whether candidate validation is needed"),
+                  RETRY_PROBE="true", OBSERVATION_REDEPLOY="true"),
+        )
+        for visibility in ("public", "private"):
+            state = shell(run_script("Commit changed outlook data locally"), EVENT_NAME="schedule",
+                          REPOSITORY_VISIBILITY=visibility, OBSERVATION_REDEPLOY="true")
+            self.assertIn("changed=false", state)
+            self.assertIn("should_deploy=" + ("true" if visibility == "public" else "false"), state)
+
+    def test_observation_failures_still_surface_after_independent_seasonal_publication(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("continue-on-error: true", step("Refresh validated recent-temperature derivative"))
+        self.assertIn(
+            "recent_refresh_failed: ${{ steps.recent_refresh.outcome == 'failure' || "
+            "steps.recent_public.outcome == 'failure' }}",
+            text,
+        )
+        self.assertIn("  observation-status:\n    needs: [prepare, verify-public]", text)
+        self.assertIn("if: always() && needs.prepare.outputs.recent_refresh_failed == 'true'", text)
+        self.assertIn("exit 1", run_script("Keep observation quality failures actionable after independent forecast publication"))
 
     def test_noop_probe_cannot_start_a_payload_or_deployment(self):
         script = run_script("Commit changed outlook data locally")

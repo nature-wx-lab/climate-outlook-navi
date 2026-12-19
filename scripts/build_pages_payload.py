@@ -20,6 +20,8 @@ CONTROL_FILES: tuple[str, ...] = ()
 PUBLIC_FILES = (
     "app.js",
     "data.js",
+    "data/places.json",
+    "data/snow-support.json",
     "index.html",
     "map.js",
     "robots.txt",

@@ -479,6 +479,10 @@ def verify_element_manifest(
     require(isinstance(rasters, dict), f"element {code} raster metadata missing")
     render = rasters.get("render")
     require(isinstance(render, dict), f"element {code} raster render metadata missing")
+    require(render.get("unique_render_pixels") == EXPECTED_MESH_COUNT
+            and render.get("sampling") == "pixel-center-in-mesh" and render.get("breaks") == "upper-inclusive"
+            and render.get("projection") == "EPSG:3857" and render.get("pixel_density") == 1.25,
+            f"element {code} climate pixel registration or class rule mismatch")
     require(
         render.get("interior_hole_rule") == "surrounded-by-8-render-pixels",
         f"element {code} raster interior-hole rule mismatch",
@@ -1299,8 +1303,15 @@ def main() -> None:
     parser.add_argument("--site-root", default=".")
     args = parser.parse_args()
     site_root = Path(args.site_root).resolve()
+    from build_places import verify_places
+    from build_snow_support import verify_support
+    places = site_root / "data/places.json"
+    require(sha256_path(places) == "3ed0c68e195e5badb2aaa1f8cb13cdf037174a08bb60c99dcaea30db83d40ad4", "municipal search index checksum mismatch")
     result = {
         "site_root": site_root.name,
+        "municipalities": verify_places(json.loads(places.read_text(encoding="utf-8"))),
+        "snow_support": verify_support(json.loads((site_root / "data/snow-support.json").read_text(encoding="utf-8")),
+                                       json.loads((site_root / "data/climate/catalog.json").read_text(encoding="utf-8"))),
         "climate": verify_climate(site_root),
         "season": verify_season(site_root),
         "recent_temperature": verify_recent_temperature(site_root),

@@ -4,11 +4,14 @@ on:
   push:
     branches: [main]
   schedule:
-    # JST 15:05 is the daily refresh, including observations. The other
-    # slots retry only missing/failed products. Successful issues are never
-    # fetched again; the release calendar is refreshed only in the daily slot.
-    - cron: "5 6 * * *"
+    # UTC below. JMA publishes yesterday's table around 05:00 JST.
+    # Observations: 05:23 JST, then only if still pending at 09:43,
+    # 15:05 and 18:05. The two morning slots never request seasonal data.
+    - cron: "23 20 * * *"
+    - cron: "43 0 * * *"
+    # Seasonal: keep the existing pending-product slots and 15:05 calendar.
     - cron: "45 5 * * *"
+    - cron: "5 6 * * *"
     - cron: "5 7 * * *"
     - cron: "5 9 * * *"
   workflow_dispatch:
@@ -47,7 +50,7 @@ jobs:
       changed: ${{ steps.state.outputs.changed }}
       should_deploy: ${{ steps.state.outputs.should_deploy }}
       source_sha: ${{ steps.state.outputs.source_sha }}
-      recent_refresh_failed: ${{ steps.recent_refresh.outcome == 'failure' }}
+      recent_refresh_failed: ${{ steps.recent_refresh.outcome == 'failure' || steps.recent_public.outcome == 'failure' }}
       season_refresh_failed: ${{ steps.season_refresh.outcome == 'failure' }}
     steps:
       - name: Check out main with complete history
@@ -77,7 +80,7 @@ jobs:
       - name: Refresh validated seasonal forecast derivative
         id: season_refresh
         continue-on-error: true
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+        if: (github.event_name == 'schedule' && github.event.schedule != '23 20 * * *' && github.event.schedule != '43 0 * * *') || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           REFRESH_SEASON_CALENDAR: ${{ github.event_name == 'schedule' && github.event.schedule == '5 6 * * *' }}
@@ -92,29 +95,46 @@ jobs:
         if: steps.season_refresh.outcome == 'failure'
         run: echo '::warning::Seasonal collection has unresolved failures or missing issues. Independently verified issues can still be published after the full candidate checks.'
 
-      # Late completions and revisions are a normal JMA publication pattern.
-      # The updater absorbs them by re-reading the full retained window. A
-      # non-zero result here therefore means that no validated current dataset
-      # can be produced and should remain an actionable workflow failure.
+      # Each new day re-reads the full retention window for later corrections.
+      # Once saved and verified, retries skip every JMA observation request.
       - name: Refresh validated recent-temperature derivative
         id: recent_refresh
         continue-on-error: true
-        if: (github.event_name == 'schedule' && github.event.schedule == '5 6 * * *') || (github.event_name == 'workflow_dispatch' && inputs.refresh && inputs.refresh_observations)
-        run: python scripts/update_recent_temperature_anomaly.py
+        if: (github.event_name == 'schedule' && (github.event.schedule == '23 20 * * *' || github.event.schedule == '43 0 * * *' || github.event.schedule == '5 6 * * *' || github.event.schedule == '5 9 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.refresh && inputs.refresh_observations)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if test "$EVENT_NAME" = "schedule"; then
+            python -B scripts/update_recent_temperature_anomaly.py --scheduled
+          else
+            python -B scripts/update_recent_temperature_anomaly.py
+          fi
 
       - name: Report retained observations when refresh fails
         if: steps.recent_refresh.outcome == 'failure'
-        run: echo '::warning::Observation refresh failed its quality gate. Keeping the last verified observations; seasonal forecasts can still be published independently.'
+        run: echo '::warning::Observation refresh failed its freshness or quality gate. Keeping the last verified observations; seasonal forecasts can still be published independently.'
+
+      - name: Check for a pending observation deployment
+        id: recent_public
+        continue-on-error: true
+        if: github.event_name == 'schedule' && github.event.repository.visibility == 'public' && steps.recent_refresh.outcome != 'skipped'
+        run: |
+          # A change already triggers full validation and publication. On a
+          # clean checkout only a confirmed data difference justifies a retry.
+          if test -z "$(git status --porcelain --untracked-files=all)"; then
+            python -B scripts/update_recent_temperature_anomaly.py --check-public >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Determine whether candidate validation is needed
         id: candidate
         env:
-          SEASON_PROBE: ${{ github.event_name == 'schedule' && github.event.schedule != '5 6 * * *' }}
+          RETRY_PROBE: ${{ github.event_name == 'schedule' && github.event.schedule != '5 6 * * *' && github.event.schedule != '23 20 * * *' }}
+          OBSERVATION_REDEPLOY: ${{ steps.recent_public.outputs.redeploy }}
         run: |
-          # Only an entirely unchanged seasonal probe may skip validation.
+          # Only an entirely unchanged retry with no deployment may skip validation.
           # Any change, including unexpected paths, must pass the usual gates.
           verify_candidate=true
-          if test "$SEASON_PROBE" = "true" && test -z "$(git status --porcelain --untracked-files=all)"; then
+          if test "$RETRY_PROBE" = "true" && test "$OBSERVATION_REDEPLOY" != "true" && test -z "$(git status --porcelain --untracked-files=all)"; then
             verify_candidate=false
           fi
           echo "verify_candidate=$verify_candidate" >> "$GITHUB_OUTPUT"
@@ -134,6 +154,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
           MANUAL_DEPLOY: ${{ inputs.deploy }}
+          OBSERVATION_REDEPLOY: ${{ steps.recent_public.outputs.redeploy }}
         run: |
           changed=false
           if test -n "$(git status --porcelain --untracked-files=all -- data/season data/recent-temperature)"; then
@@ -149,7 +170,7 @@ jobs:
           source_sha="$(git rev-parse HEAD)"
           should_deploy=false
           if test "$REPOSITORY_VISIBILITY" = "public"; then
-            if test "$EVENT_NAME" = "push" || test "$changed" = "true" || test "$MANUAL_DEPLOY" = "true"; then
+            if test "$EVENT_NAME" = "push" || test "$changed" = "true" || test "$MANUAL_DEPLOY" = "true" || test "$OBSERVATION_REDEPLOY" = "true"; then
               should_deploy=true
             fi
           fi
@@ -220,7 +241,7 @@ jobs:
     steps:
       - name: Keep observation quality failures actionable after independent forecast publication
         run: |
-          echo '::error::Observation refresh failed its quality gate. Last verified observations are retained. Seasonal publication proceeds independently; observation recovery still requires attention.'
+          echo '::error::Observation refresh, freshness or public verification failed. Seasonal publication proceeds independently; observation recovery still requires attention.'
           exit 1
 
   season-status:

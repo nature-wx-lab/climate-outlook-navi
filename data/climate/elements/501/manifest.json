@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "generator_version": "2.0.2",
-  "dataset_id": "climate-baseline-501-67dced9a26ef1762",
-  "generated_at": "2026-07-17T13:10:40+09:00",
+  "generator_version": "2.1.0",
+  "dataset_id": "climate-baseline-501-b4fb37620101db4e",
+  "generated_at": "2026-12-19T19:38:07+09:00",
   "source": {
     "logical_database_id": "naturewxlab-climate-foundation-db",
     "database_version": "v2.9",
@@ -1641,27 +1641,30 @@
     "render": {
       "projection": "EPSG:3857",
       "native_zoom": 7,
-      "width": 2834,
-      "height": 2776,
+      "pixel_density": 1.25,
+      "sampling": "pixel-center-in-mesh",
+      "breaks": "upper-inclusive",
+      "width": 3550,
+      "height": 3470,
       "bounds": {
         "north": 45.583289756006316,
         "south": 20.385825381874266,
-        "west": 122.89306640625,
-        "east": 154.0283203125
+        "west": 122.87109375,
+        "east": 154.072265625
       },
       "source_mesh_count": 387717,
-      "unique_render_pixels": 369168,
+      "unique_render_pixels": 387717,
       "interior_hole_rule": "surrounded-by-8-render-pixels",
-      "isolated_interior_holes_filled": 593,
+      "isolated_interior_holes_filled": 30,
       "remaining_isolated_interior_holes": 0,
-      "note": "全国表示用の描画縮約。地点値は全1kmメッシュを保持するchunkから取得。"
+      "note": "全国表示は画素中心が属する1kmメッシュの値で色分け。ズーム9以上と地点値はメッシュデータを直接使用。"
     },
     "legends": {
       "monthly": {
         "absolute": {
           "title": "月平均最深積雪",
           "breaks": [
-            0.01,
+            0,
             1,
             5,
             10,
@@ -1737,7 +1740,7 @@
         "absolute": {
           "title": "年値（最大月平均）",
           "breaks": [
-            0.01,
+            0,
             1,
             5,
             10,
@@ -1814,202 +1817,202 @@
       "1991_2020": {
         "1": {
           "path": "rasters/snowdepth_1991_2020_m01.webp",
-          "bytes": 28678,
-          "sha256": "26e901267f77ff00064f674a5bb350eea1c7975999a9d4bfef668ad8e5a7fac0"
+          "bytes": 29456,
+          "sha256": "e8e2809b47e59e3a19a7cb7f565c8d1f77822bc9b3c5266db2ff0f3dad0e933f"
         },
         "2": {
           "path": "rasters/snowdepth_1991_2020_m02.webp",
-          "bytes": 29334,
-          "sha256": "b74e9041d59e8e1a5ecf9914a57e9fde3e97de73f950be65690bcacdbfb064c4"
+          "bytes": 30298,
+          "sha256": "6492a8e68f18d450a6c5cb097f73453b3168b073d7773b717bf629b21e7cac25"
         },
         "3": {
           "path": "rasters/snowdepth_1991_2020_m03.webp",
-          "bytes": 30804,
-          "sha256": "6b7e668ef7941b4a1c67eea1ebb40360e8d79b007a2206d556aa837bea800699"
+          "bytes": 31676,
+          "sha256": "ef16a3a5fd1319153df8c017f1988e794f3209cf048916675e296da7280b59d3"
         },
         "4": {
           "path": "rasters/snowdepth_1991_2020_m04.webp",
-          "bytes": 29328,
-          "sha256": "ef11f8bfd1998b536c5272ff76ced3e5dc515094963620fcfdd0027da1a6b408"
+          "bytes": 30302,
+          "sha256": "9bbf5ad2dc91c8b8c4d8014b80cdf35533c350c1c94d34deba20d7544bbc7af7"
         },
         "5": {
           "path": "rasters/snowdepth_1991_2020_m05.webp",
-          "bytes": 14738,
-          "sha256": "6c2afe4408222da3fe411297d5fa024675f93952dcc24d2d0003adaa76a8004d"
+          "bytes": 14668,
+          "sha256": "7ca316fb2cc26a151daf719cd7b92f618be76573385f57fefa9b89c93f6e8fb8"
         },
         "6": {
           "path": "rasters/snowdepth_1991_2020_m06.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "7": {
           "path": "rasters/snowdepth_1991_2020_m07.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "8": {
           "path": "rasters/snowdepth_1991_2020_m08.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "9": {
           "path": "rasters/snowdepth_1991_2020_m09.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "10": {
           "path": "rasters/snowdepth_1991_2020_m10.webp",
-          "bytes": 14644,
-          "sha256": "e23e1d009d23fd104ca3b17c0698d6dbdcdeefb89c554ec31921fd42f6376507"
+          "bytes": 14724,
+          "sha256": "8f2a200fa44a5c44cd5f86a32fbecabe1197059b5bf65f0e8116091c5abacd64"
         },
         "11": {
           "path": "rasters/snowdepth_1991_2020_m11.webp",
-          "bytes": 20852,
-          "sha256": "b120fbbbe1cb1da2bb5430d02ab8d5d9b6907a6cab413dea21cdc04e0873aca8"
+          "bytes": 21038,
+          "sha256": "73e8aa901f41fa2033fceb4b0424be0824f59ac4f18b5f62c4a2cfa7077c4650"
         },
         "12": {
           "path": "rasters/snowdepth_1991_2020_m12.webp",
-          "bytes": 25722,
-          "sha256": "824fd216661cbbe48433480b692dfbb6a18ce35169eaf3202f59ebf0e9feafc9"
+          "bytes": 26886,
+          "sha256": "6bc29ecdf181a607c751c3a4b4337920fdb3f1597e461aff9ba5cde96c2857ca"
         },
         "13": {
           "path": "rasters/snowdepth_1991_2020_m13.webp",
-          "bytes": 23850,
-          "sha256": "ac6859fc8cd7c2760e01046d00284d7efe3a263a794cfbc8d083f80a3d7828e1"
+          "bytes": 24052,
+          "sha256": "bc1813543c6f90fdd99fbea27d953cc8af855711f4e1ffc6f2f29e7fc888928b"
         }
       },
       "1996_2025": {
         "1": {
           "path": "rasters/snowdepth_1996_2025_m01.webp",
-          "bytes": 28864,
-          "sha256": "1106a0040d91c996ee9c0bfd9802143ae5bd77e218353c70d573cd94e8013483"
+          "bytes": 29840,
+          "sha256": "0c093db87613067e1dd0fbba4c1e71c0a2b309374eeb12f25961e83a18cdb119"
         },
         "2": {
           "path": "rasters/snowdepth_1996_2025_m02.webp",
-          "bytes": 29298,
-          "sha256": "f114317ea9d170a6deb031ba3a9d306c0fa120c126ac38828ea467a64c072aa0"
+          "bytes": 30178,
+          "sha256": "39608b18c77bba31f3575c7da08f29e38ae54d2039ec785c5b236a170fc3d279"
         },
         "3": {
           "path": "rasters/snowdepth_1996_2025_m03.webp",
-          "bytes": 30798,
-          "sha256": "b64a4dda7873e447ded6bcffa1c6658d3b875ee813a293b63f5bbda4d4cdce2f"
+          "bytes": 31594,
+          "sha256": "69441d8157e187abeecc43641f70e5e6f7abd9b086303b6bd5a1717baf93ec8a"
         },
         "4": {
           "path": "rasters/snowdepth_1996_2025_m04.webp",
-          "bytes": 29196,
-          "sha256": "b6f65147b14b7f7ff2f3c70eebb9c4da52ca0bf3b6eaf3c83e643e790fde178b"
+          "bytes": 30210,
+          "sha256": "78e26eca3176b90e28e8c2074a8d427a8c3de8c14c0d9cf92b5f038db4a860b9"
         },
         "5": {
           "path": "rasters/snowdepth_1996_2025_m05.webp",
-          "bytes": 14064,
-          "sha256": "1359b190b6b1e5034b9a42ab52368c35908d7327a76c8b021671d48c510dec8d"
+          "bytes": 14018,
+          "sha256": "98bc7bc98f76b2fabee70b72af77b5a8d242a39d44e330bfdd0ef3d68c170893"
         },
         "6": {
           "path": "rasters/snowdepth_1996_2025_m06.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "7": {
           "path": "rasters/snowdepth_1996_2025_m07.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "8": {
           "path": "rasters/snowdepth_1996_2025_m08.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "9": {
           "path": "rasters/snowdepth_1996_2025_m09.webp",
-          "bytes": 13262,
-          "sha256": "b5c1079948b8dc4a68e4881a820e7ea8371a3f087edea2119abcba91608b635a"
+          "bytes": 13198,
+          "sha256": "488b8f0b46c0e0f09802fb922a219fd1cdd388becf2c7f162809b28d5e8e86fc"
         },
         "10": {
           "path": "rasters/snowdepth_1996_2025_m10.webp",
-          "bytes": 14706,
-          "sha256": "c8594e510feeb4df7a735f4f088b3dd6e17b48ea47335640205ad4e6686a39bf"
+          "bytes": 14802,
+          "sha256": "88353cbc51e705429bff165f16165b57378d328233a369b284280f220e3e6f35"
         },
         "11": {
           "path": "rasters/snowdepth_1996_2025_m11.webp",
-          "bytes": 21260,
-          "sha256": "68c38ad0909601789072ffebbc21e709ddeb2280a2454d0e83dcfc0bebc1b7bc"
+          "bytes": 21482,
+          "sha256": "57be4f864486788dafad91d5cbb1edde3cc6ed4f8f99690908547e9d3fb09438"
         },
         "12": {
           "path": "rasters/snowdepth_1996_2025_m12.webp",
-          "bytes": 26278,
-          "sha256": "7088659b3d09f2e7c45381342d6762136f1c32019469ee500abb9a2aaab80fde"
+          "bytes": 27316,
+          "sha256": "47e8d1df8d0d69e91223378a06ebe2b38cfedc6114d4844e66c25accaaa79a23"
         },
         "13": {
           "path": "rasters/snowdepth_1996_2025_m13.webp",
-          "bytes": 24042,
-          "sha256": "5691312a781810d240f5b829de1ad95cfda33b768a3cc36164a415a3c89be066"
+          "bytes": 24558,
+          "sha256": "1f02508ee7f3c7b09152b6f6eb7f0336c0df421853426d20331a4f6247ba6423"
         }
       },
       "difference": {
         "1": {
           "path": "rasters/snowdepth_difference_m01.webp",
-          "bytes": 18454,
-          "sha256": "8e00b789440f1c08e2d0e1eba675497237eb3077f62473f5ca4fe016e4622398"
+          "bytes": 19272,
+          "sha256": "85cd2ed9741a6810d02fedca90a21793452fbbc65ede3ce9a0fa2efdd5a38121"
         },
         "2": {
           "path": "rasters/snowdepth_difference_m02.webp",
-          "bytes": 19082,
-          "sha256": "e679117d8d3ea27d6deb2cd890de6dfe476ac882339e38bce055893acff8b2a8"
+          "bytes": 19910,
+          "sha256": "56a16ed402382829433aebdb77b9f247c571b29e2ef514f56426e77cc01318aa"
         },
         "3": {
           "path": "rasters/snowdepth_difference_m03.webp",
-          "bytes": 18862,
-          "sha256": "87666e89aa92300105af38cec8bae5b45ac2b176a2af81844fc1eea186ea1119"
+          "bytes": 19580,
+          "sha256": "5a3c5a1f2c5d701444127c8937f5c984e5602d8c40d7e7c91a27e63d96f563d2"
         },
         "4": {
           "path": "rasters/snowdepth_difference_m04.webp",
-          "bytes": 20116,
-          "sha256": "69482f45df43da94b7ac040258d2a2a86094d9bea7b30c424d8cf9cc5f8e1eca"
+          "bytes": 21084,
+          "sha256": "120210fd73e2e65c928a7674dd4d34d66e1280782513a753b6ba8b73f0875bdf"
         },
         "5": {
           "path": "rasters/snowdepth_difference_m05.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "6": {
           "path": "rasters/snowdepth_difference_m06.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "7": {
           "path": "rasters/snowdepth_difference_m07.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "8": {
           "path": "rasters/snowdepth_difference_m08.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "9": {
           "path": "rasters/snowdepth_difference_m09.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "10": {
           "path": "rasters/snowdepth_difference_m10.webp",
-          "bytes": 13262,
-          "sha256": "dccbe03ed868f218519e56743c89a8340bd75e3a2c3aab1a27c9b9307e55e5a5"
+          "bytes": 13198,
+          "sha256": "7fe0d2088baa89ab05094b6d94679b780d494146066af3509150bf901a0eb857"
         },
         "11": {
           "path": "rasters/snowdepth_difference_m11.webp",
-          "bytes": 16824,
-          "sha256": "dab312d85ca1d3724957f7fae4cb276187ba5f0c564655930fadd6eb1c728ff8"
+          "bytes": 17722,
+          "sha256": "aaf408e0e5bc32d1ab5f116fbceb0e37b21bc2c3fc8b5180d49346d4ac0f0e50"
         },
         "12": {
           "path": "rasters/snowdepth_difference_m12.webp",
-          "bytes": 17056,
-          "sha256": "f3d46bd2a099534264488b91eb4ec0431b6389079876db23b64199388d042db9"
+          "bytes": 17462,
+          "sha256": "8022bfc5fd247ed90afbddf5b38ab8b9b93b8733d22f8c6a35525f06cb936778"
         },
         "13": {
           "path": "rasters/snowdepth_difference_m13.webp",
-          "bytes": 15104,
-          "sha256": "16ac742512e1bb3faef0568c86dbb1ec3914f3da641935694d3f07f8f73cc06f"
+          "bytes": 15230,
+          "sha256": "17b0d82e02513843c359bce4369a07ff642291780f640c3a1238ce1e99f480ef"
         }
       }
     }
