@@ -814,7 +814,7 @@ def verify_probability_regions(
         require(
             isinstance(probabilities, list)
             and len(probabilities) == 3
-            and all(isinstance(number, int) and 0 <= number <= 100 for number in probabilities)
+            and all(type(number) is int and 0 <= number <= 100 for number in probabilities)
             and sum(probabilities) == 100,
             f"{context}.{code} probability mismatch",
         )
@@ -841,6 +841,16 @@ def verify_season_v1(latest: dict[str, object], boundary_codes: set[str]) -> tup
             )
             available_terms += 1
     return probability_triplets, available_terms
+
+
+def verify_season_periods(name: str, product: dict, summary: dict) -> None:
+    from update_season_forecast import validate_product_periods
+
+    require(product.get("target_datetime") == summary.get("target_datetime"), f"{name} target date mismatch")
+    try:
+        validate_product_periods(name, product)
+    except (KeyError, TypeError, ValueError) as error:
+        raise AssertionError(f"{name} invalid forecast period: {error}") from error
 
 
 def verify_season_v2(
@@ -874,6 +884,7 @@ def verify_season_v2(
             isinstance(product, dict) and isinstance(product_summary, dict) and isinstance(support, dict),
             f"season v2 {product_name} contract missing",
         )
+        verify_season_periods(product_name, product, product_summary)
         elements = product.get("elements")
         element_summaries = product_summary.get("elements")
         require(
@@ -1035,7 +1046,7 @@ def verify_season(site_root: Path) -> dict[str, int | bool | str]:
     if "archive" in manifest["files"]:
         archive_entry = manifest["files"]["archive"]
         archive_path = root / archive_entry["path"]
-        require(sha256_path(archive_path) == archive_entry["sha256"], "archive index checksum mismatch")
+        require(archive_path.stat().st_size == archive_entry["bytes"] and sha256_path(archive_path) == archive_entry["sha256"], "archive index checksum mismatch")
         expected_files.add(Path(archive_entry["path"]))
         archive = json.loads(archive_path.read_text())
         require(archive["retention_months"] == 12, "archive must retain one year")
@@ -1051,6 +1062,9 @@ def verify_season(site_root: Path) -> dict[str, int | bool | str]:
                 expected_files.add(Path(relative))
             edition = json.loads((root / entry["path"]).read_text())
             require(edition["product_id"] == entry["product"] and edition["product"]["report_datetime"] == entry["report_datetime"], "edition identity mismatch")
+            require(re.fullmatch(r"[0-9a-f]{64}", edition["source_sha256"])
+                    and entry["id"].endswith("-" + edition["source_sha256"][:12]), "edition source identity mismatch")
+            verify_season_periods(entry["product"], edition["product"], entry)
             for element in edition["product"]["elements"].values():
                 for term in element["terms"]:
                     verify_probability_regions(term["regions"], entry["id"], {feature["properties"]["code"] for feature in regions["features"]}, require_full_coverage=False)

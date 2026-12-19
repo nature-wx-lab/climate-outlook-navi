@@ -31,7 +31,8 @@ except ImportError:  # pragma: no cover - system CA remains the fallback
 
 
 SCHEMA_VERSION = 2
-GENERATOR_VERSION = "4.0.0"
+GENERATOR_VERSION = "4.0.1"
+JST = timezone(timedelta(hours=9))
 COLLECTION_FILE = "collection-status.json"
 CALENDAR_FILE = "issue-calendar.json"
 REFERENCE_FILE = "collection-reference.json"
@@ -195,17 +196,21 @@ def normalize_triplet(value: Any, context: str) -> list[int] | None:
         return None
     if not isinstance(value, list) or len(value) != 3:
         raise ValueError(f"Invalid probability triplet at {context}: {value!r}")
-    try:
-        numbers = [int(item) for item in value]
-    except (TypeError, ValueError) as error:
-        raise ValueError(f"Non-integer probability at {context}: {value!r}") from error
+    # JMA can encode a whole percentage as digits. Do not truncate a float
+    # or interpret a JSON boolean as an integer before checking the total.
+    if any(type(item) is not int and not (isinstance(item, str) and item.isascii() and item.isdigit())
+           for item in value):
+        raise ValueError(f"Non-integer probability at {context}: {value!r}")
+    numbers = [int(item) for item in value]
     if any(number < 0 or number > 100 for number in numbers) or sum(numbers) != 100:
         raise ValueError(f"Invalid probability sum/range at {context}: {numbers!r}")
     return numbers
 
 
 def term_periods(product: str, payload: dict[str, Any]) -> list[dict[str, str]]:
-    target = parse_datetime(payload["targetDatetime"])
+    target = parse_datetime(payload["targetDatetime"]).astimezone(JST)
+    if target != target.replace(hour=0, minute=0, second=0, microsecond=0):
+        raise ValueError(f"{product} targetDatetime must start at midnight JST")
     if product in ("WARM", "COLD"):
         if product == "WARM":
             summer = target.replace(month=6, day=1)
@@ -218,21 +223,29 @@ def term_periods(product: str, payload: dict[str, Any]) -> list[dict[str, str]]:
         return [{"id": str(index), "label": TERM_LABELS[product][index],
                  "start": start.isoformat(), "end": end.replace(hour=23, minute=59, second=59).isoformat()}
                 for index, (start, end) in enumerate(spans)]
-    time_defines = [parse_datetime(value) for value in payload["timeDefines"]]
-    if len(time_defines) != 3 or time_defines != sorted(time_defines):
-        raise ValueError(f"{product} timeDefines must contain three ascending datetimes")
-    if target != time_defines[0]:
-        raise ValueError(f"{product} targetDatetime must equal timeDefines[0]")
+    times = payload.get("timeDefines")
+    if not isinstance(times, list) or len(times) != 3 or not all(isinstance(t, str) for t in times):
+        raise ValueError(f"{product} timeDefines must contain three datetimes")
+    time_defines = [parse_datetime(value).astimezone(JST) for value in times]
     if product == "P1M":
+        if time_defines != [target + timedelta(weeks=i) for i in range(3)]:
+            raise ValueError("P1M timeDefines must start at targetDatetime and advance weekly")
+        # JMA Season.Common.makeLastDateFor1Month advances the day BEFORE
+        # the start by one calendar month, clamping to that month's last day.
+        # 10/31 -> 11/30, and even 3/1 -> 3/28 in a non-leap year.
         spans = [
-            (target, add_months(target, 1) - timedelta(days=1)),
+            (target, add_months(target - timedelta(days=1), 1)),
             (time_defines[0], time_defines[0] + timedelta(days=6)),
             (time_defines[1], time_defines[1] + timedelta(days=6)),
             (time_defines[2], time_defines[2] + timedelta(days=13)),
         ]
-    else:
+    elif product == "P3M":
+        if target.day != 1 or time_defines != [add_months(target, i) for i in range(3)]:
+            raise ValueError("P3M timeDefines must start at targetDatetime and cover consecutive calendar months")
         spans = [(target, add_months(target, 3) - timedelta(days=1))]
         spans.extend((value, add_months(value, 1) - timedelta(days=1)) for value in time_defines)
+    else:
+        raise ValueError(f"Unknown forecast product: {product}")
     return [
         {
             "id": str(index),
@@ -629,6 +642,22 @@ def load_reference(root: Path, previous: dict[str, Any] | None, timeout: int,
     return reference
 
 
+def validate_product_periods(name: str, product: dict[str, Any]) -> None:
+    """Check stored periods against the original JMA target and term starts."""
+    expected = term_periods(name, {
+        "targetDatetime": product["target_datetime"],
+        "timeDefines": product.get("time_defines"),
+    })
+    for element, indices in SUPPORTED_TERMS[name].items():
+        terms = product["elements"][element]["terms"]
+        if [term["id"] for term in terms] != [str(index) for index in indices]:
+            raise ValueError(f"{name}.{element} term contract mismatch")
+        for index, term in zip(indices, terms, strict=True):
+            period = expected[index]
+            if term["start"] != period["start"] or term["end"] != period["end"]:
+                raise ValueError(f"{name}.{element}[{index}] period mismatch")
+
+
 def validate_cached_product(name: str, product: dict[str, Any], codes: set[str]) -> dict[str, Any]:
     """Validate last-known-good content before mixing it with a new product."""
     value = deepcopy(product)
@@ -638,10 +667,11 @@ def validate_cached_product(name: str, product: dict[str, Any], codes: set[str])
         raise ValueError("cached product duration mismatch")
     if set(value["elements"]) != set(ELEMENTS):
         raise ValueError("cached product elements mismatch")
+    validate_product_periods(name, value)
     for element, indices in SUPPORTED_TERMS[name].items():
         payload = value["elements"][element]
         terms = payload["terms"]
-        if payload["supported"] is not bool(indices) or [term["id"] for term in terms] != [str(index) for index in indices]:
+        if payload["supported"] is not bool(indices):
             raise ValueError("cached product term contract mismatch")
         for term in terms:
             resolved = term["regions"]
@@ -652,10 +682,8 @@ def validate_cached_product(name: str, product: dict[str, Any], codes: set[str])
                 raise ValueError("cached full product region coverage mismatch")
             for region in resolved.values():
                 triplet = region["probabilities"]
-                if not isinstance(triplet, list) or len(triplet) != 3 or any(not isinstance(v, int) or not 0 <= v <= 100 for v in triplet) or sum(triplet) != 100:
+                if not isinstance(triplet, list) or len(triplet) != 3 or any(type(v) is not int or not 0 <= v <= 100 for v in triplet) or sum(triplet) != 100:
                     raise ValueError("cached probability mismatch")
-            parse_datetime(term["start"])
-            parse_datetime(term["end"])
     first = value["elements"]["temperature"]["terms"][0]
     now = datetime.now(timezone.utc)
     age = (now - parse_datetime(value["report_datetime"])).total_seconds() / 86400

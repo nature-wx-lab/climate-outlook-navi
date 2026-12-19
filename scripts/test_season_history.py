@@ -2,7 +2,7 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -10,6 +10,46 @@ import update_season_forecast as season
 
 
 class SeasonalPeriodTests(unittest.TestCase):
+    def test_one_month_end_advances_the_day_before_start_with_calendar_clamping(self):
+        for start, end in [
+            ("2026-10-31", "2026-11-30"),
+            ("2026-01-31", "2026-02-28"),
+            ("2028-01-31", "2028-02-29"),
+            ("2025-03-01", "2025-03-28"),
+            ("2024-03-01", "2024-03-29"),
+            ("2026-08-01", "2026-08-31"),
+            ("2026-12-19", "2027-01-18"),
+        ]:
+            with self.subTest(start=start):
+                target = datetime.fromisoformat(start + "T00:00:00+09:00")
+                starts = [(target + timedelta(weeks=i)).isoformat() for i in range(3)]
+                periods = season.term_periods("P1M", {"targetDatetime": starts[0], "timeDefines": starts})
+                self.assertEqual(periods[0]["end"], end + "T23:59:59+09:00")
+                self.assertEqual([term["start"] for term in periods[1:]], starts)
+                self.assertEqual(periods[-1]["end"][:10], (target + timedelta(days=27)).date().isoformat())
+
+    def test_reject_duplicate_and_nonconsecutive_subperiods(self):
+        for product, dates in [
+            ("P1M", ["10-31", "10-31", "11-14"]),
+            ("P1M", ["10-31", "11-06", "11-14"]),
+            ("P1M", ["10-31", "11-07", "11-15"]),
+            ("P3M", ["10-01", "11-01", "11-01"]),
+            ("P3M", ["09-01", "10-01", "12-01"]),
+            ("P3M", ["09-02", "10-02", "11-02"]),
+        ]:
+            with self.subTest(product=product, dates=dates):
+                starts = [f"2026-{value}T00:00:00+09:00" for value in dates]
+                with self.assertRaisesRegex(ValueError, "timeDefines"):
+                    season.term_periods(product, {"targetDatetime": starts[0], "timeDefines": starts})
+
+    def test_probability_triplets_cannot_pass_by_truncation_or_boolean_coercion(self):
+        self.assertEqual(season.normalize_triplet(["0", "60", 40], "test"), [0, 60, 40])
+        self.assertIsNone(season.normalize_triplet(None, "test"))
+        for value in ([-0.9, 60, 40], [0.9, 60, 40], [0.0, 60, 40], [False, 60, 40],
+                      [True, 59, 40], ["+0", 60, 40], ["0.0", 60, 40], [-1, 61, 40]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                season.normalize_triplet(value, "test")
+
     def test_warm_period_is_summer_not_the_whole_six_month_envelope(self):
         periods = season.term_periods("WARM", {"targetDatetime": "2026-03-01T00:00:00+09:00"})
         self.assertEqual(periods[0]["start"][:10], "2026-06-01")

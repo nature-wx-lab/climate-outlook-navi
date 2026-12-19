@@ -1,5 +1,5 @@
-import { ClimateDataStore, meshBounds, meshCodeFromLatLon, todayInJapan } from "./data.js?v=20261026-recent-normal1";
-import { ClimateMap, TEMPERATURE_ANOMALY_LEGEND } from "./map.js?v=20261023-season-history1";
+import { ClimateDataStore, meshBounds, meshCodeFromLatLon, todayInJapan } from "./data.js?v=20261219-1";
+import { ClimateMap, TEMPERATURE_ANOMALY_LEGEND } from "./map.js?v=20261219-1";
 
 const ELEMENT_ORDER = ["201", "202", "203", "101", "401", "501", "503", "610"];
 const ELEMENT_FALLBACKS = {
@@ -58,6 +58,7 @@ const state = {
   forecastTerm: "0",
   forecastOpacity: 0.85,
   forecastEdition: "latest",
+  forecastProblem: "",
   regionPinned: false,
   base: "pale",
   showPlaceLabels: true,
@@ -77,6 +78,8 @@ const state = {
   recentStart: null,
   recentEnd: null,
   recentResult: null,
+  recentExplicit: false,
+  recentProblem: "",
   recentStation: null,
   recentStationId: null,
   initialized: false,
@@ -178,8 +181,12 @@ function formatJst(value, withTime = true) {
   }).format(date);
 }
 
-function periodLabel(term) {
+function periodLabel(term, region = null) {
   if (!term) return "対象期間なし";
+  if (state.forecastProduct === "WARM" && term.id === "1") {
+    if (!region) return term.label;
+    return `梅雨の時期 ${formatJst(region.start || term.start, false)}〜${formatJst(region.end || term.end, false)}`;
+  }
   return `${term.label} ${formatJst(term.start, false)}〜${formatJst(term.end, false)}`;
 }
 
@@ -211,12 +218,6 @@ function formatIsoDate(value) {
   }).format(parsed);
 }
 
-function formatSignedTemperature(value) {
-  if (!Number.isFinite(value)) return "--";
-  const normalized = Math.abs(value) < 0.05 ? 0 : value;
-  return `${normalized > 0 ? "+" : ""}${normalized.toFixed(1)}℃`;
-}
-
 function recentPeriodText(result = state.recentResult) {
   if (!result) return "期間未選択";
   const range = `${formatIsoDate(result.start)}〜${formatIsoDate(result.end)}`;
@@ -226,14 +227,17 @@ function recentPeriodText(result = state.recentResult) {
   return result.unavailableDays ? `${period}・未取得${result.unavailableDays}日` : period;
 }
 
-function effectiveForecastStatus(product, productId) {
+function effectiveForecastStatus(product, productId, term, region = null) {
   if (!product) return "unavailable";
   const reportAgeDays = (Date.now() - new Date(product.report_datetime).getTime()) / 86400000;
   const maximumAge = product.freshness?.maximum_report_age_days || (productId === "P1M" ? 9 : productId === "P3M" ? 45 : 366);
-  const forecastElement = elementConfig().forecastElement;
-  const firstTerm = forecastElement ? store.seasonElement(productId, forecastElement)?.terms?.[0] : null;
-  const targetEnd = new Date(firstTerm?.end || 0).getTime();
-  return product.status === "available" && Date.now() <= targetEnd && reportAgeDays <= maximumAge
+  const targetEnd = new Date(region?.end || term?.end || 0).getTime();
+  const status = store.collectionStatus;
+  const source = ["WARM", "COLD"].includes(productId) ? "P6M" : productId;
+  const failed = status?.fetch_errors?.[source] || status?.fetch_errors?.calendar || status?.fetch_errors?.reference;
+  const missing = status?.expected_issues.some(issue => issue.product === productId
+    && issue.status === "missing" && Date.parse(issue.report_datetime) >= Date.parse(product.report_datetime));
+  return !failed && !missing && product.status === "available" && Date.now() <= targetEnd && reportAgeDays <= maximumAge
     ? "available"
     : "stale";
 }
@@ -396,7 +400,7 @@ const map = new ClimateMap("map", {
     else selectAtLatLon(latlng.lat, latlng.lng);
   },
   onRegionClick: (selection) => {
-    if (state.mapMode === "forecast") selectAtLatLon(selection.latlng.lat, selection.latlng.lng, selection);
+    if (state.mapMode === "forecast") selectForecastRegion(selection.latlng.lat, selection.latlng.lng, true, selection.class15Code);
   },
   onRecentStationClick: (point) => selectRecentStation(point),
   onViewChange: () => {
@@ -407,7 +411,7 @@ const map = new ClimateMap("map", {
     else if (state.mapMode === "climate") scheduleHover(latlng);
   },
   onPointerLeave: () => {
-    if (state.mapMode === "forecast" && !state.regionPinned) { state.regionCode = null; state.selectedForecast = null; renderSelected(); }
+    if (state.mapMode === "forecast" && !state.regionPinned) clearForecastSelection();
     else clearPreview();
   },
   onClimateLoad: () => setNotice("気候面を表示しました", "ok"),
@@ -489,7 +493,7 @@ function parseInitialState() {
   normalizeMonth();
   if (["absolute", "difference"].includes(params.get("mode"))) state.mode = params.get("mode");
   if (Object.hasOwn(PRODUCT_LABELS, params.get("forecast"))) state.forecastProduct = params.get("forecast");
-  state.forecastEdition = params.get("edition") || "latest";
+  if (state.mapMode === "forecast") state.forecastEdition = params.get("edition") || "latest";
   if (/^[0-3]$/.test(params.get("term") || "")) state.forecastTerm = params.get("term");
   if (params.get("overlay") === "off") state.forecastVisible = false;
   const climateOpacity = Number(params.get("cop"));
@@ -513,23 +517,20 @@ function parseInitialState() {
   if (terrainOpacity !== null && terrainOpacity >= 0 && terrainOpacity <= 100) {
     state.terrainOpacity = terrainOpacity / 100;
   }
-  if (/^\d{8}$/.test(params.get("mesh") || "")) state.meshCode = params.get("mesh");
-  if (/^(hoppo|\d{6})$/.test(params.get("region") || "")) state.regionCode = params.get("region");
+  if (state.mapMode === "forecast" && /^(hoppo|\d{6})$/.test(params.get("region") || "")) {
+    state.regionCode = params.get("region");
+    state.regionPinned = true;
+  }
+  if (state.mapMode !== "recent" && !state.regionPinned && /^\d{8}$/.test(params.get("mesh") || "")) {
+    state.meshCode = params.get("mesh");
+  }
   if (/^\d{5}$/.test(params.get("station") || "")) state.recentStationId = params.get("station");
-  const recentRange = store.recentTemperatureRange();
-  const recentStart = params.get("start");
-  const recentEnd = params.get("end");
-  if (
-    parseIsoDate(recentStart)
-    && parseIsoDate(recentEnd)
-    && recentStart >= recentRange.start
-    && recentEnd <= todayInJapan()
-    && recentStart <= recentEnd
-    && inclusiveDayCount(recentStart, recentEnd) <= 93
-  ) {
-    state.recentStart = recentStart;
-    state.recentEnd = recentEnd;
-    state.recentPreset = inferRecentPreset(recentStart, recentEnd);
+  if (state.mapMode === "recent" && (params.has("start") || params.has("end"))) {
+    state.recentExplicit = true;
+    state.recentStart = params.get("start") || "";
+    state.recentEnd = params.get("end") || "";
+    state.recentPreset = parseIsoDate(state.recentStart) && parseIsoDate(state.recentEnd)
+      ? inferRecentPreset(state.recentStart, state.recentEnd) : "custom";
   }
   const lat = optionalNumberParam(params, "lat");
   const lon = optionalNumberParam(params, "lon");
@@ -575,22 +576,21 @@ function applyRecentControls() {
   document.querySelectorAll("[data-recent-preset]").forEach((button) => {
     button.classList.toggle("active", button.dataset.recentPreset === state.recentPreset);
   });
-  const isFiveDay = (state.recentResult?.expectedDays === 5 || state.recentPreset === "5day")
+  const isFiveDay = state.recentResult?.expectedDays === 5
     && !state.recentResult?.unavailableDays;
   elements.recentCenterField.hidden = !isFiveDay;
   elements.recentCenterSlider.min = "2";
   elements.recentCenterSlider.max = String(dates.length - 3);
-  const center = state.recentResult?.center || addDays(state.recentStart, 2);
+  const center = state.recentResult?.center || "";
   const centerIndex = dates.indexOf(center);
   if (centerIndex >= 2 && centerIndex <= dates.length - 3) {
     elements.recentCenterSlider.value = String(centerIndex);
   }
   elements.recentCenterLabel.textContent = formatIsoDate(center);
   const unavailableDays = state.recentResult?.unavailableDays || 0;
-  elements.recentAvailability.hidden = !unavailableDays;
-  elements.recentAvailability.textContent = unavailableDays
-    ? `データは${formatIsoDate(range.end)}まで。指定期間の${unavailableDays}日分は未取得です。`
-    : "";
+  elements.recentAvailability.hidden = !unavailableDays && !state.recentProblem;
+  elements.recentAvailability.textContent = state.recentProblem || (unavailableDays
+    ? `データは${formatIsoDate(range.end)}まで。指定期間の${unavailableDays}日分は未取得です。` : "");
   elements.recentControlNote.textContent = [
     "5日は前後2日を含む計5日で、気象庁の「前3か月間の気温経過」と同じ中心日に合わせます。",
     "初期表示・過去1か月は日本時間の今日を含む直近30日です。",
@@ -646,7 +646,16 @@ function applyControls() {
   elements.climateReadingGuide.hidden = !climate;
   elements.forecastReadingGuide.hidden = !forecast;
   elements.recentReadingGuide.hidden = !recent;
+  syncExportControls();
   if (recent) applyRecentControls();
+}
+
+let savingImage = false;
+function syncExportControls() {
+  const invalid = (state.mapMode === "recent" && !!state.recentProblem)
+    || (state.mapMode === "forecast" && !!state.forecastProblem);
+  elements.saveImage.disabled = savingImage || invalid;
+  elements.copyLink.disabled = invalid;
 }
 
 function forecastUnavailableReason(config, productId, elementData, term, regionCount) {
@@ -674,8 +683,8 @@ function forecastUnavailableReason(config, productId, elementData, term, regionC
 function forecastContext(normalize = true) {
   const config = elementConfig();
   const forecastElement = config.forecastElement;
-  const product = store.forecastProduct(state.forecastProduct);
-  const elementData = forecastElement ? store.seasonElement(state.forecastProduct, forecastElement) : null;
+  const product = state.forecastProblem ? null : store.forecastProduct(state.forecastProduct);
+  const elementData = product && forecastElement ? store.seasonElement(state.forecastProduct, forecastElement) : null;
   const terms = elementData?.terms || [];
   if (normalize && terms.length && !terms.some((term) => String(term.id) === String(state.forecastTerm))) {
     state.forecastTerm = String(terms[0].id);
@@ -686,12 +695,12 @@ function forecastContext(normalize = true) {
   const forecastName = forecastElement
     ? store.seasonElementMetadata(forecastElement)?.name || config.name
     : config.name;
-  const reason = !product ? "この予報の発表版はまだ収録していません。保存開始前の過去版は復元していません。"
-    : forecastUnavailableReason(config, state.forecastProduct, elementData, term, regionCount);
+  const reason = state.forecastProblem || (!product ? "この予報の発表版はまだ収録していません。保存開始前の過去版は復元していません。"
+    : forecastUnavailableReason(config, state.forecastProduct, elementData, term, regionCount));
   return {
     config, forecastElement, forecastName, product, elementData, terms, term, regionCount, labels, reason,
     supported: Boolean(forecastElement && elementData?.supported),
-    canOverlay: Boolean(state.mapMode === "forecast" && state.forecastVisible && forecastElement && elementData?.supported && regionCount > 0),
+    canOverlay: Boolean(state.mapMode === "forecast" && state.forecastVisible && !reason),
   };
 }
 
@@ -703,7 +712,7 @@ function updateTermOptions(context) {
   }
   elements.forecastTerm.innerHTML = context.terms.map((term) => {
     const suffix = Object.keys(term.regions || {}).length ? "" : "（未発表）";
-    return `<option value="${escapeHtml(term.id)}">${escapeHtml(term.label)}｜${formatJst(term.start, false)}〜${formatJst(term.end, false)}${suffix}</option>`;
+    return `<option value="${escapeHtml(term.id)}">${escapeHtml(periodLabel(term))}${suffix}</option>`;
   }).join("");
   elements.forecastTerm.value = String(state.forecastTerm);
   setFieldDisabled(elements.forecastTermField, elements.forecastTerm, false);
@@ -943,10 +952,10 @@ function renderRecentSelection() {
     `標高 ${point.elevationM.toFixed(1)}m`,
   ].join("｜");
   elements.recentStationName.textContent = point.name;
-  elements.recentAnomalyValue.textContent = formatSignedTemperature(point.anomaly);
+  elements.recentAnomalyValue.textContent = point.anomalyText;
   elements.recentPeriodLabel.textContent = recentPeriodText();
-  elements.recentObservedMean.textContent = `${point.observedMean.toFixed(1)}℃`;
-  elements.recentNormalMean.textContent = `${point.normalMean.toFixed(1)}℃`;
+  elements.recentObservedMean.textContent = point.observedMeanText;
+  elements.recentNormalMean.textContent = point.normalMeanText;
   elements.recentValidDays.textContent = `${point.validDays}/${point.expectedDays}日`;
   elements.recentStationNote.textContent = point.normalMethod === "official_daily_full_period"
     ? "平年側は気象庁の日別平年値を対象5日間で平均した独自集計。地点間は補間していません。"
@@ -958,7 +967,7 @@ function selectRecentStation(point, pan = false) {
   state.recentStation = point;
   state.recentStationId = point.stationId;
   map.selectRecentStation(point.stationId, pan);
-  document.body.classList.remove("detail-mobile-closed", "settings-open");
+  document.body.classList.remove("settings-open");
   renderRecentSelection();
   syncUrl();
 }
@@ -976,6 +985,7 @@ function setRecentPreset(preset) {
   const range = store.recentTemperatureRange();
   const end = todayInJapan();
   state.recentPreset = preset;
+  state.recentExplicit = true;
   if (preset === "5day") {
     state.recentStart = addDays(range.latestCenter, -2);
     state.recentEnd = addDays(range.latestCenter, 2);
@@ -1000,11 +1010,28 @@ function setRecentPreset(preset) {
 
 function updateRecentTemperature() {
   if (state.mapMode !== "recent") return;
+  state.recentProblem = "";
   let result;
   try {
     result = store.recentTemperaturePeriod(state.recentStart, state.recentEnd);
   } catch (error) {
-    setNotice(error.message, "error");
+    const range = store.recentTemperatureRange();
+    state.recentProblem = parseIsoDate(state.recentStart) && state.recentStart < range.start
+      ? `指定期間は保存範囲外です。${formatIsoDate(range.start)}以降を選んでください。`
+      : `指定期間を表示できません。${error.message}。`;
+    state.recentResult = null;
+    state.recentStation = null;
+    state.recentPreset = "custom";
+    map.selectMesh(null, null);
+    map.setClimateOpacity(0);
+    map.setSeasonOverlay(store.regions, null, false);
+    map.setRecentTemperature([], false);
+    elements.seasonLegend.hidden = true;
+    applyControls();
+    elements.climateLegendPanel.hidden = true;
+    renderRecentSelection();
+    updateStatus();
+    syncUrl();
     return;
   }
   state.recentResult = result;
@@ -1033,6 +1060,15 @@ function updateRecentTemperature() {
 
 async function switchMapMode(mode) {
   if (!["climate", "recent", "forecast"].includes(mode) || mode === state.mapMode) return;
+  ++selectionSequence;
+  selectionPending = false;
+  elementRequest++;
+  elements.elementSelect.disabled = false;
+  setLoading(false);
+  if (!state.regionPinned && state.mapMode === "forecast") clearForecastSelection();
+  if (state.mapMode === "forecast") {
+    forecastRequest++;
+  }
   state.mapMode = mode;
   document.body.classList.toggle("recent-view", mode === "recent");
   document.body.classList.toggle("forecast-view", mode === "forecast");
@@ -1048,15 +1084,19 @@ async function switchMapMode(mode) {
     map.setRecentTemperature([], false);
     if (mode === "forecast") {
       state.forecastVisible = true;
-      if (!elementConfig().forecastElement) {
-        await switchElement("201");
-        return;
-      }
+      applyControls();
+      updateClimate();
+      await loadForecastEdition({ fromMesh: true });
+      return;
     }
     renderSelected();
     applyControls();
     updateClimate();
     updateForecast();
+    if (state.meshCode) {
+      if (state.selectedMesh?.elementCode === state.element) map.selectMesh(state.meshCode, meshBounds(state.meshCode));
+      else await restoreClimateMesh();
+    }
   }
 }
 
@@ -1075,22 +1115,20 @@ function updateForecast() {
   const editions = store.forecastEditions(state.forecastProduct);
   elements.forecastEdition.innerHTML = '<option value="latest">最新の発表</option>' + editions.map((entry) =>
     `<option value="${escapeHtml(entry.id)}">${escapeHtml(formatJst(entry.report_datetime))} 発表</option>`).join("");
+  if (state.forecastEdition !== "latest" && !editions.some(entry => entry.id === state.forecastEdition)) {
+    elements.forecastEdition.innerHTML += `<option value="${escapeHtml(state.forecastEdition)}" disabled>指定の発表版</option>`;
+  }
   elements.forecastEdition.value = state.forecastEdition;
   const past = state.forecastEdition !== "latest";
-  elements.forecastEditionNote.textContent = past
+  elements.forecastEditionNote.textContent = state.forecastProblem || (past
     ? `過去の発表です。現在の予報ではありません。発表 ${formatJst(context.product?.report_datetime)}`
-    : context.product ? `発表 ${formatJst(context.product.report_datetime)}｜履歴は発表日から1年間（収録済みの版のみ）` : "未収録：今後の発表から順次保存します。";
+    : context.product ? `発表 ${formatJst(context.product.report_datetime)}｜履歴は発表日から1年間（収録済みの版のみ）` : "未収録：今後の発表から順次保存します。");
   updateTermOptions(context);
   updateForecastClassLabels(context.labels);
   state.selectedForecast = null;
-  if (context.canOverlay && state.selectedMesh && !state.regionCode) {
-    const feature = store.regionAtLatLon(state.selectedMesh.centerLat, state.selectedMesh.centerLon);
-    state.regionCode = feature?.properties.code || null;
+  if (state.regionCode && context.canOverlay) {
+    const feature = store.regions.features.find(candidate => candidate.properties.code === state.regionCode);
     state.regionName = feature?.properties.name || null;
-  }
-  if (state.regionCode && context.term) {
-    const feature = store.regions.features.find((candidate) => candidate.properties.code === state.regionCode);
-    state.regionName = feature?.properties.name || state.regionName;
     state.selectedForecast = context.term.regions?.[state.regionCode] || null;
   }
   map.setSeasonOverlay(
@@ -1106,10 +1144,8 @@ function updateForecast() {
     if (option) option.disabled = false;
   });
   elements.forecastProduct.value = state.forecastProduct;
-  const hasSupportedProduct = Boolean(context.forecastElement && ["P1M", "P3M"].some((productId) => (
-    store.seasonElement(productId, context.forecastElement)?.supported
-  )));
   setFieldDisabled(elements.forecastProductField, elements.forecastProduct, false);
+  elements.forecastElement.disabled = Boolean(state.forecastProblem);
   [...elements.forecastElement.options].forEach((option) => {
     const key = ELEMENT_FALLBACKS[option.value]?.forecastElement;
     option.disabled = Boolean(context.product && !store.seasonElement(state.forecastProduct, key)?.supported);
@@ -1123,19 +1159,24 @@ function updateForecast() {
   const showReason = Boolean(context.reason);
   elements.seasonLegend.hidden = !showReason && !state.forecastVisible;
   elements.seasonKeys.hidden = showReason;
-  const effectiveStatus = effectiveForecastStatus(context.product, state.forecastProduct);
-  elements.seasonStatus.innerHTML = context.reason
-    ? `<b>${escapeHtml(context.forecastElement ? context.forecastName : context.config.name)}の季節予報</b><span class="unavailable">${escapeHtml(context.reason)}</span>`
-    : [
-      `<b>${PRODUCT_LABELS[state.forecastProduct]}・${escapeHtml(context.forecastName)}</b>`,
-      `<span>${escapeHtml(periodLabel(context.term))}</span>`,
-      `<span>発表 ${formatJst(context.product?.report_datetime)}｜${past ? "過去の発表" : effectiveStatus === "available" ? "利用可能" : "更新注意・最新発表をご確認ください"}</span>`,
-      `<small>色は最多階級。同率首位は灰色。確率3値は地点詳細で確認。</small>`,
-    ].join("");
+  renderSeasonStatus(context);
   renderSelected();
   updateStatus();
   applyControls();
   syncUrl();
+}
+
+function renderSeasonStatus(context) {
+  const past = state.forecastEdition !== "latest";
+  const effectiveStatus = effectiveForecastStatus(context.product, state.forecastProduct, context.term, state.selectedForecast);
+  elements.seasonStatus.innerHTML = context.reason
+    ? `<b>${escapeHtml(context.forecastElement ? context.forecastName : context.config.name)}の季節予報</b><span class="unavailable">${escapeHtml(context.reason)}</span>`
+    : [
+      `<b>${PRODUCT_LABELS[state.forecastProduct]}・${escapeHtml(context.forecastName)}</b>`,
+      `<span>${escapeHtml(periodLabel(context.term, state.selectedForecast))}</span>`,
+      `<span>発表 ${formatJst(context.product?.report_datetime)}｜${past ? "過去の発表" : effectiveStatus === "available" ? "利用可能" : "更新注意・最新発表をご確認ください"}</span>`,
+      `<small>色は最多階級。同率首位は灰色。確率3値は地点詳細で確認。</small>`,
+    ].join("");
 }
 
 function updateStatus() {
@@ -1147,6 +1188,11 @@ function updateStatus() {
       `${manifest.station_count}地点`,
     ].join("｜");
     elements.sourceDetailStatus.textContent = "気象台等とアメダスの全国観測地点値です。未取得分は埋めず、有効日が指定期間の8割以上の地点を集計します。観測地点間は補間していません。";
+    if (state.recentProblem) {
+      elements.mapInfoPrimary.textContent = state.recentProblem;
+      elements.mapInfoSecondary.textContent = "実況値｜期間を選び直してください";
+      return;
+    }
     elements.mapInfoPrimary.textContent = `平均気温の平年差｜${recentPeriodText()}`;
     elements.mapInfoSecondary.textContent = `${state.recentResult?.points.length || 0}/${manifest.station_count}地点｜1991–2020平年値`
       + (state.recentResult?.unavailableDays ? `｜データは${formatIsoDate(manifest.observation_end)}まで` : "");
@@ -1160,56 +1206,96 @@ function updateStatus() {
     return;
   }
   const context = forecastContext(false);
-  const climate = `気候データ ${store.climateManifest.dataset_id}｜${store.climateManifest.mesh_count.toLocaleString("ja-JP")}メッシュ`;
-  const season = context.product && context.forecastElement
-    ? `｜季節予報 ${formatJst(context.product.report_datetime)}発表`
-    : "";
   elements.sourceStatus.textContent = `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜発表 ${formatJst(context.product?.report_datetime)}`;
   elements.sourceDetailStatus.textContent = "気象庁の発表値・地域区分を保ち、Nature Wx Labが独自に地図化しています。発表日と対象期間を確認してください。";
   const forecastTitle = context.canOverlay
-    ? `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜${periodLabel(context.term)}`
+    ? `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜${periodLabel(context.term, state.selectedForecast)}`
     : context.reason
       ? `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜表示なし`
       : `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜OFF`;
   elements.mapInfoPrimary.textContent = forecastTitle;
-  elements.mapInfoSecondary.textContent = `${state.forecastEdition !== "latest" ? "過去の発表｜" : ""}発表 ${formatJst(context.product?.report_datetime)}｜気象庁・地域確率`;
+  elements.mapInfoSecondary.textContent = state.forecastProblem || `${state.forecastEdition !== "latest" ? "過去の発表｜" : ""}発表 ${formatJst(context.product?.report_datetime)}｜気象庁・地域確率`;
 }
 
-function selectForecastRegion(lat, lon, pinned = true) {
-  const feature = store.regionAtLatLon(lat, lon);
+function clearForecastSelection() {
+  state.regionPinned = false;
+  state.regionCode = null;
+  state.regionName = null;
+  state.selectedForecast = null;
+  if (state.mapMode === "forecast") renderSelected();
+  if (state.mapMode === "forecast" && state.forecastProduct === "WARM") refreshRegionalPeriod();
+}
+
+function refreshRegionalPeriod() {
+  const context = forecastContext(false);
+  if (context.term?.id === "1") {
+    renderSeasonStatus(context);
+    updateStatus();
+  }
+}
+
+function selectForecastRegion(lat, lon, pinned = true, class15Code = null) {
+  const context = forecastContext(false);
+  if (!context.canOverlay) return;
+  const feature = class15Code
+    ? store.regions.features.find(candidate => candidate.properties.code === class15Code)
+    : store.regionAtLatLon(lat, lon);
   state.regionCode = feature?.properties.code || null;
   state.regionName = feature?.properties.name || null;
   state.regionPinned = pinned && Boolean(feature);
-  state.selectedForecast = forecastContext(false).term?.regions?.[state.regionCode] || null;
+  state.selectedForecast = context.term.regions[state.regionCode] || null;
   if (pinned) document.body.classList.remove("settings-open");
   renderSelected();
+  if (state.forecastProduct === "WARM") refreshRegionalPeriod();
   if (pinned) syncUrl();
 }
 
-async function loadForecastEdition() {
-  setLoading(true, "発表版を読み込んでいます");
-  map.setSeasonOverlay(store.regions, null, false);
-  state.regionCode = null;
-  state.regionPinned = false;
+let forecastRequest = 0;
+async function loadForecastEdition({ fromMesh = false } = {}) {
+  const request = ++forecastRequest;
+  elementRequest++;
+  elements.elementSelect.disabled = false;
+  const { forecastProduct: product, forecastEdition: edition } = state;
+  state.forecastProblem = "発表版を読み込んでいます";
+  setLoading(true, state.forecastProblem);
+  updateForecast();
   try {
-    if (!await store.useForecastEdition(state.forecastProduct, state.forecastEdition)) return;
-    const selected = store.forecastProduct(state.forecastProduct);
-    if (!selected || !store.seasonElement(state.forecastProduct, elementConfig().forecastElement)?.supported) {
-      await store.setElement("201");
+    if (!await store.useForecastEdition(product, edition) || request !== forecastRequest) return;
+    const selected = store.forecastProduct(product);
+    if (!elementConfig().forecastElement || (selected && !store.seasonElement(product, elementConfig().forecastElement)?.supported)) {
+      await store.setElement("201", () => request === forecastRequest);
+      if (request !== forecastRequest) return;
       state.element = "201";
+      populateMonths();
     }
-    updateForecast();
+    if (fromMesh && !state.regionPinned && state.meshCode) {
+      const bounds = meshBounds(state.meshCode);
+      const feature = store.regionAtLatLon(bounds.centerLat, bounds.centerLon);
+      state.regionCode = feature?.properties.code || null;
+      state.regionPinned = Boolean(state.regionCode);
+    }
+    state.forecastProblem = "";
   } catch (error) {
-    state.forecastVisible = false;
-    updateForecast();
-    elements.forecastEditionNote.textContent = `発表版を表示できません：${error.message}`;
-  } finally { setLoading(false); }
+    if (request !== forecastRequest) return;
+    const missing = error.message.includes("保存期間外");
+    state.forecastProblem = missing ? error.message : "発表版を読み込めません。別の発表を選ぶか、再読み込みしてください。";
+  } finally {
+    if (request === forecastRequest) {
+      setLoading(false);
+      updateForecast();
+    }
+  }
+}
+
+async function restoreClimateMesh() {
+  const bounds = meshBounds(state.meshCode);
+  await selectAtLatLon(bounds.centerLat, bounds.centerLon, { quiet: true });
 }
 
 let selectionSequence = 0;
 let selectionPending = false;
 
-async function selectAtLatLon(lat, lon, regionSelection = null, options = {}) {
+async function selectAtLatLon(lat, lon, options = {}) {
   if (state.mapMode === "forecast") { selectForecastRegion(lat, lon); return; }
   const code = meshCodeFromLatLon(lat, lon);
   if (!code) return;
@@ -1233,9 +1319,6 @@ async function selectAtLatLon(lat, lon, regionSelection = null, options = {}) {
   if (!record) {
     if (!state.selectedMesh) {
       state.meshCode = null;
-      state.regionCode = null;
-      state.regionName = null;
-      state.selectedForecast = null;
       map.selectMesh(null, null);
       renderSelected();
       syncUrl();
@@ -1245,22 +1328,7 @@ async function selectAtLatLon(lat, lon, regionSelection = null, options = {}) {
   }
   state.meshCode = code;
   state.selectedMesh = record;
-  document.body.classList.remove("detail-mobile-closed", "settings-open");
-  const context = forecastContext(false);
-  if (regionSelection && context.canOverlay) {
-    state.regionCode = regionSelection.class15Code;
-    state.regionName = regionSelection.class15Name;
-    state.selectedForecast = regionSelection.forecast;
-  } else if (context.canOverlay) {
-    const feature = store.regionAtLatLon(record.centerLat, record.centerLon);
-    state.regionCode = feature?.properties.code || null;
-    state.regionName = feature?.properties.name || null;
-    state.selectedForecast = state.regionCode ? context.term?.regions?.[state.regionCode] || null : null;
-  } else {
-    state.regionCode = null;
-    state.regionName = null;
-    state.selectedForecast = null;
-  }
+  document.body.classList.remove("settings-open");
   map.selectMesh(code, meshBounds(code), options.pan === true);
   renderSelected();
   syncUrl();
@@ -1273,29 +1341,10 @@ function clearPinnedSelection() {
   clearPreview({ render: false });
   state.meshCode = null;
   state.selectedMesh = null;
-  state.regionCode = null;
-  state.regionName = null;
-  state.selectedForecast = null;
   map.selectMesh(null, null);
-  document.body.classList.remove("detail-mobile-closed");
   renderSelected();
   syncUrl();
   setNotice("地点の固定を解除しました", "ok");
-}
-
-function pointForecast(selection, context) {
-  if (!selection || !context.canOverlay) return { regionCode: null, regionName: null, forecast: null };
-  if (selection.kind === "pinned") {
-    return { regionCode: state.regionCode, regionName: state.regionName, forecast: state.selectedForecast };
-  }
-  if (!selection.record) return { regionCode: null, regionName: null, forecast: null };
-  const feature = store.regionAtLatLon(selection.record.centerLat, selection.record.centerLon);
-  const regionCode = feature?.properties.code || null;
-  return {
-    regionCode,
-    regionName: feature?.properties.name || null,
-    forecast: regionCode ? context.term?.regions?.[regionCode] || null : null,
-  };
 }
 
 function renderSelected() {
@@ -1305,14 +1354,15 @@ function renderSelected() {
   }
   if (state.mapMode === "forecast") {
     document.body.classList.toggle("has-selection", Boolean(state.regionCode));
+    document.body.classList.remove("has-preview");
     syncDetailToggle();
     elements.pointChartSection.hidden = true;
     elements.forecastUnpin.hidden = !state.regionPinned;
     const context = forecastContext(false);
     const forecast = context.canOverlay ? context.term?.regions?.[state.regionCode] : null;
-    elements.forecastRegion.textContent = forecast?.forecast_region_name || context.reason || "地図に触れると地域の確率を表示します";
-    const regionalPeriod = forecast?.start ? `${formatJst(forecast.start, false)}〜${formatJst(forecast.end, false)}` : periodLabel(context.term);
-    elements.forecastPeriod.textContent = regionalPeriod;
+    elements.forecastRegion.textContent = forecast?.forecast_region_name || context.reason
+      || (!state.forecastVisible ? "地域表示はオフです" : state.regionCode ? "この地域は発表なし" : "地図に触れると地域の確率を表示します");
+    elements.forecastPeriod.textContent = periodLabel(context.term, forecast);
     [elements.probabilityBelow, elements.probabilityNormal, elements.probabilityAbove].forEach((element, index) => { element.textContent = forecast ? `${forecast.probabilities[index]}%` : "--"; });
     elements.forecastNote.textContent = forecast ? `${forecastLeadLabel(forecast.probabilities, context.labels)}。気象庁発表の地域全体の確率です。` : "予報が発表されていない地域には値を表示しません。";
     return;
@@ -1366,31 +1416,6 @@ function renderSelected() {
     if (selection.kind === "pinned") renderMonthlyChart(record);
   }
 
-  const context = forecastContext(false);
-  const displayed = pointForecast(selection, context);
-  updateForecastClassLabels(context.labels);
-  if (displayed.forecast && context.canOverlay) {
-    const probabilities = displayed.forecast.probabilities;
-    elements.forecastRegion.textContent = `${displayed.regionName || displayed.regionCode}｜${displayed.forecast.forecast_region_name}`;
-    elements.forecastPeriod.textContent = periodLabel(context.term);
-    elements.probabilityBelow.textContent = `${probabilities[0]}%`;
-    elements.probabilityNormal.textContent = `${probabilities[1]}%`;
-    elements.probabilityAbove.textContent = `${probabilities[2]}%`;
-    elements.forecastNote.textContent = `${forecastLeadLabel(probabilities, context.labels)}。この地点が属する予報地域の確率で、1km地点予報ではありません。`;
-  } else {
-    elements.forecastRegion.textContent = context.reason
-      || (displayed.regionCode && context.canOverlay
-        ? `${displayed.regionName || displayed.regionCode}｜この地域は発表なし`
-        : state.forecastVisible ? "カーソル位置または固定地点で確認" : "季節予報レイヤはOFF");
-    elements.forecastPeriod.textContent = periodLabel(context.term);
-    elements.probabilityBelow.textContent = "--";
-    elements.probabilityNormal.textContent = "--";
-    elements.probabilityAbove.textContent = "--";
-    elements.forecastNote.textContent = context.reason
-      || (displayed.regionCode && context.canOverlay
-        ? "発表のある地域だけを着色しています。欠色地域を0%として扱わないでください。"
-        : "気候平均と季節予報は異なる空間単位です。");
-  }
 }
 
 const HOVER_INTERVAL_MS = 100;
@@ -1466,7 +1491,7 @@ function clearPreview({ render = true } = {}) {
   if (render && hadPreview) renderSelected();
 }
 
-function buildUrl() {
+function buildUrl({ share = false } = {}) {
   const url = new URL(location.href);
   url.search = "";
   url.hash = "";
@@ -1475,11 +1500,15 @@ function buildUrl() {
   url.searchParams.set("window", state.window);
   url.searchParams.set("month", state.month);
   url.searchParams.set("mode", state.mode);
-  url.searchParams.set("forecast", state.forecastProduct);
-  if (state.forecastEdition !== "latest") url.searchParams.set("edition", state.forecastEdition);
-  else url.searchParams.delete("edition");
-  url.searchParams.set("term", state.forecastTerm);
-  url.searchParams.set("overlay", state.forecastVisible ? "on" : "off");
+  if (state.mapMode === "forecast") {
+    url.searchParams.set("forecast", state.forecastProduct);
+    const edition = share && state.forecastEdition === "latest"
+      ? store.latestEditionId(state.forecastProduct) : state.forecastEdition;
+    if (edition && edition !== "latest") url.searchParams.set("edition", edition);
+    url.searchParams.set("term", state.forecastTerm);
+    url.searchParams.set("overlay", state.forecastVisible ? "on" : "off");
+    if (state.regionPinned && state.regionCode) url.searchParams.set("region", state.regionCode);
+  }
   url.searchParams.set("cop", Math.round(state.climateOpacity * 100));
   url.searchParams.set("fop", Math.round(state.forecastOpacity * 100));
   url.searchParams.set("base", state.base);
@@ -1491,19 +1520,18 @@ function buildUrl() {
   url.searchParams.set("terrainStyle", state.terrainStyle);
   url.searchParams.set("terrainOpacity", Math.round(state.terrainOpacity * 100));
   if (state.mapMode === "recent") {
-    url.searchParams.set("start", state.recentStart);
-    url.searchParams.set("end", state.recentEnd);
+    // A normal reload follows the current day. A copied link fixes the viewed dates.
+    if (share || state.recentExplicit) {
+      url.searchParams.set("start", state.recentStart);
+      url.searchParams.set("end", state.recentEnd);
+    }
     if (state.recentStationId) url.searchParams.set("station", state.recentStationId);
   }
   const view = map.viewState();
   url.searchParams.set("z", view.zoom);
-  if (["climate", "forecast"].includes(state.mapMode) && state.meshCode) {
-    url.searchParams.set("mesh", state.meshCode);
-    if (state.regionCode) url.searchParams.set("region", state.regionCode);
-  } else {
-    url.searchParams.set("lat", view.lat.toFixed(3));
-    url.searchParams.set("lon", view.lon.toFixed(3));
-  }
+  if (state.mapMode === "climate" && state.meshCode) url.searchParams.set("mesh", state.meshCode);
+  url.searchParams.set("lat", view.lat.toFixed(3));
+  url.searchParams.set("lon", view.lon.toFixed(3));
   return url;
 }
 
@@ -1529,20 +1557,23 @@ async function copyText(value) {
   }
 }
 
+let elementRequest = 0;
 async function switchElement(code) {
-  if (String(code) === state.element) return;
-  const previousMesh = state.meshCode;
+  const request = ++elementRequest;
+  if (String(code) === state.element) {
+    elements.elementSelect.disabled = false;
+    setLoading(false);
+    return;
+  }
+  const previousMesh = state.mapMode === "climate" && state.meshCode;
   elements.elementSelect.disabled = true;
   setLoading(true, "気候要素を切り替えています");
   selectionSequence += 1;
   selectionPending = false;
   clearPreview();
-  state.selectedForecast = null;
-  state.regionCode = null;
-  state.regionName = null;
-  map.setSeasonOverlay(store.regions, null, false);
   try {
-    await store.setElement(code);
+    await store.setElement(code, () => request === elementRequest);
+    if (request !== elementRequest) return;
     state.element = String(code);
     state.selectedMesh = null;
     if (!elementConfig().forecastElement) state.forecastVisible = false;
@@ -1550,18 +1581,19 @@ async function switchElement(code) {
     applyControls();
     updateClimate();
     updateForecast();
-    if (previousMesh) {
-      const bounds = meshBounds(previousMesh);
-      await selectAtLatLon(bounds.centerLat, bounds.centerLon, null, { quiet: true });
-    }
+    if (previousMesh && state.mapMode === "climate") await restoreClimateMesh();
+    if (request !== elementRequest) return;
     setNotice(`${elementConfig().name}へ切り替えました`, "ok");
   } catch (error) {
+    if (request !== elementRequest) return;
     console.error(error);
     setNotice(`要素を切り替えられませんでした: ${error.message}`, "error");
-    elements.elementSelect.value = state.element;
+    applyControls();
   } finally {
-    elements.elementSelect.disabled = false;
-    setLoading(false);
+    if (request === elementRequest) {
+      elements.elementSelect.disabled = false;
+      setLoading(false);
+    }
   }
 }
 
@@ -1579,7 +1611,6 @@ function syncDetailToggle() {
 function setDetailPanelCollapsed(collapsed) {
   document.body.classList.toggle("detail-collapsed", collapsed);
   document.body.classList.toggle("detail-manually-open", !collapsed);
-  document.body.classList.remove("detail-mobile-closed");
   syncDetailToggle();
   requestAnimationFrame(() => map.invalidateSize());
 }
@@ -1615,6 +1646,7 @@ function bindControls() {
       setNotice("任意期間は93日以内にしてください", "error");
       return;
     }
+    state.recentExplicit = true;
     state.recentStart = start;
     state.recentEnd = end;
     state.recentPreset = inferRecentPreset(start, end);
@@ -1623,6 +1655,7 @@ function bindControls() {
   elements.recentCenterSlider.addEventListener("input", () => {
     const dates = store.recentTemperature.dates;
     const centerIndex = Number(elements.recentCenterSlider.value);
+    state.recentExplicit = true;
     state.recentPreset = "5day";
     state.recentStart = dates[centerIndex - 2];
     state.recentEnd = dates[centerIndex + 2];
@@ -1710,15 +1743,15 @@ function bindControls() {
     state.forecastTerm = "0";
     state.forecastEdition = "latest";
     state.forecastVisible = true;
-    loadForecastEdition();
+    return loadForecastEdition();
   });
   elements.forecastEdition.addEventListener("change", () => {
     state.forecastEdition = elements.forecastEdition.value;
     state.forecastVisible = true;
-    loadForecastEdition();
+    return loadForecastEdition();
   });
   elements.forecastElement.addEventListener("change", () => switchElement(elements.forecastElement.value));
-  elements.forecastUnpin.addEventListener("click", () => { state.regionPinned = false; state.regionCode = null; state.selectedForecast = null; renderSelected(); syncUrl(); });
+  elements.forecastUnpin.addEventListener("click", () => { clearForecastSelection(); syncUrl(); });
   elements.forecastTerm.addEventListener("change", () => {
     state.forecastTerm = elements.forecastTerm.value;
     updateForecast();
@@ -1729,11 +1762,12 @@ function bindControls() {
   });
   elements.resetView.addEventListener("click", () => map.resetView());
   elements.copyLink.addEventListener("click", async () => {
-    const ok = await copyText(buildUrl().toString());
+    const ok = await copyText(buildUrl({ share: true }).toString());
     setNotice(ok ? "表示状態のリンクをコピーしました" : "リンクをコピーできませんでした", ok ? "ok" : "error");
   });
   elements.saveImage.addEventListener("click", async () => {
-    elements.saveImage.disabled = true;
+    savingImage = true;
+    syncExportControls();
     setNotice("地図画像を作成中…");
     try {
       let blob;
@@ -1744,7 +1778,7 @@ function bindControls() {
           subtitle: `平均気温の平年差｜${recentPeriodText()}`,
           detailLines: [
             point
-              ? `${point.name}｜平年差 ${formatSignedTemperature(point.anomaly)}｜期間平均 ${point.observedMean.toFixed(1)}℃`
+              ? `${point.name}｜平年差 ${point.anomalyText}｜期間平均 ${point.observedMeanText}`
               : `全国 ${state.recentResult.points.length}/${store.recentTemperatureManifest.station_count}地点`,
             "平年：気象庁2020年平年値（1991–2020）",
             state.recentResult.expectedDays === 5
@@ -1761,7 +1795,7 @@ function bindControls() {
       } else if (state.mapMode === "forecast") {
         const context = forecastContext(false);
         blob = await map.capture({
-          subtitle: `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜${periodLabel(context.term)}`,
+          subtitle: `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}｜${periodLabel(context.term, state.selectedForecast)}`,
           detailLines: [
             `${state.forecastEdition !== "latest" ? "過去の発表｜" : ""}発表 ${formatJst(context.product?.report_datetime)}`,
             elements.forecastRegion.textContent,
@@ -1773,29 +1807,18 @@ function bindControls() {
         });
         filename = `climate-outlook-navi-${state.forecastProduct}-${context.product?.report_datetime?.slice(0, 10) || "unavailable"}-${state.forecastTerm}.png`;
       } else {
-        const context = forecastContext(false);
         const config = activeRasterLegend();
         const ticks = climateLegendTicks(config, state.mode);
         const detail = state.selectedMesh
           ? `${state.selectedMesh.meshCode}｜${formatClimateValue(selectedValue(), state.mode === "difference")}`
           : "地点未選択";
-        const forecastDetail = state.selectedForecast && context.canOverlay
-          ? `${state.regionName || state.regionCode}｜${state.selectedForecast.forecast_region_name}｜${forecastLeadLabel(state.selectedForecast.probabilities, context.labels)}｜${context.labels[0]}${state.selectedForecast.probabilities[0]}%・${context.labels[1]}${state.selectedForecast.probabilities[1]}%・${context.labels[2]}${state.selectedForecast.probabilities[2]}%`
-          : context.reason || "季節予報地域: 地点未選択";
-        const forecastMode = state.mapMode === "forecast";
-        const forecastPeriod = forecastMode && context.term ? `｜季節予報：${periodLabel(context.term)}` : "";
-        const captureSubtitle = forecastMode
-          ? `${PRODUCT_LABELS[state.forecastProduct]}・${context.forecastName}${forecastPeriod}｜比較面：${mapPrimaryTitle()}`
-          : mapPrimaryTitle();
         const detailLines = [
           detail,
-          ...(forecastMode ? [forecastDetail] : []),
           "平年値：気象庁観測から独自算出・独自内挿",
           "標高：国土数値情報 G04-a（国土交通省）",
-          ...(forecastMode ? ["予測値：気象庁・地域確率｜灰色＝同率首位"] : []),
         ];
         blob = await map.capture({
-          subtitle: captureSubtitle,
+          subtitle: mapPrimaryTitle(),
           detailLines,
           legend: {
             title: elements.climateLegendTitle.textContent,
@@ -1819,29 +1842,22 @@ function bindControls() {
       console.error(error);
       setNotice(`画像保存に失敗しました: ${error.message}`, "error");
     } finally {
-      elements.saveImage.disabled = false;
+      savingImage = false;
+      syncExportControls();
     }
   });
 }
 
 async function initialize() {
   try {
-    setLoading(true, "気候データと季節予報を読み込んでいます");
+    setLoading(true, "地図データを読み込んでいます");
     const requestedElement = new URLSearchParams(location.search).get("element") || "201";
     await store.initialize(requestedElement);
     state.element = store.activeElementCode;
     populateElements();
     initializeRecentState();
     const initialView = parseInitialState();
-    await store.useForecastEdition(state.forecastProduct, state.forecastEdition);
-    if (state.mapMode === "forecast" && !elementConfig().forecastElement) {
-      await store.setElement("201");
-      state.element = store.activeElementCode;
-      populateElements();
-    }
     populateMonths();
-    if (!elementConfig().forecastElement) state.forecastVisible = false;
-    forecastContext(true);
     document.body.classList.toggle("recent-view", state.mapMode === "recent");
     document.body.classList.toggle("forecast-view", state.mapMode === "forecast");
     applyControls();
@@ -1856,19 +1872,18 @@ async function initialize() {
     }
     const prefectures = store.prefecturePath();
     if (prefectures) await map.setBoundaries(prefectures);
-    state.initialized = true;
     if (state.mapMode === "recent") {
       updateRecentTemperature();
     } else {
       updateClimate();
-      updateForecast();
+      if (state.mapMode === "forecast") await loadForecastEdition({ fromMesh: true });
+      else if (state.meshCode) await restoreClimateMesh();
+      if (state.meshCode && (initialView.lat === null || initialView.lon === null)) {
+        const bounds = meshBounds(state.meshCode);
+        map.setView(bounds.centerLat, bounds.centerLon, initialView.zoom || 9);
+      }
     }
-    if (["climate", "forecast"].includes(state.mapMode) && state.meshCode) {
-      const bounds = meshBounds(state.meshCode);
-      await selectAtLatLon(bounds.centerLat, bounds.centerLon, null, { quiet: true });
-      if (initialView.zoom) map.setView(bounds.centerLat, bounds.centerLon, initialView.zoom);
-      else map.setView(bounds.centerLat, bounds.centerLon, 9);
-    }
+    state.initialized = true;
     elements.sourceStatus.title = state.mapMode === "recent"
       ? "気象台等とアメダスの全国観測地点値。地点間は補間していません。"
       : state.mapMode === "forecast"

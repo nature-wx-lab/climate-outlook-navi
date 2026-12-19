@@ -265,11 +265,6 @@ function temperatureAnomalyColor(value) {
   ];
 }
 
-function signedTemperature(value) {
-  const normalized = Math.abs(value) < 0.05 ? 0 : value;
-  return `${normalized > 0 ? "+" : ""}${normalized.toFixed(1)}℃`;
-}
-
 function dominantClass(probabilities) {
   const max = Math.max(...probabilities);
   const winners = probabilities.map((value, index) => (value === max ? index : -1)).filter((index) => index >= 0);
@@ -314,10 +309,10 @@ function recentTemperatureTooltip(point) {
       `${point.prefecture}｜${point.stationType === "amedas" ? "アメダス" : "気象台等"}`,
     ),
     document.createElement("br"),
-    document.createTextNode(`平年差 ${signedTemperature(point.anomaly)}`),
+    document.createTextNode(`平年差 ${point.anomalyText}`),
     document.createElement("br"),
     document.createTextNode(
-      `期間平均 ${point.observedMean.toFixed(1)}℃｜平年 ${point.normalMean.toFixed(1)}℃`,
+      `期間平均 ${point.observedMeanText}｜平年 ${point.normalMeanText}`,
     ),
     document.createElement("br"),
     document.createTextNode(`有効 ${point.validDays}/${point.expectedDays}日`),

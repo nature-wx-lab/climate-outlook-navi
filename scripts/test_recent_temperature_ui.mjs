@@ -61,6 +61,51 @@ test("a five-day period with one gap averages the entire period's official daily
   assert.ok(Math.abs(result.points[0].anomaly - 1.75) < 1e-10);
 });
 
+function pointFor(observed, normals) {
+  const store = fixture();
+  const { dates, stations } = store.recentTemperature;
+  stations[0].observed_tenths = observed;
+  stations[0].normal_tenths = normals;
+  return store.recentTemperaturePeriod(dates[0], dates[observed.length - 1], dates.at(-1)).points[0];
+}
+
+test("five-day displays round both signs half away from zero even with one missing observation", () => {
+  // 2026-09-12 to 09-16, 女満別 and 大島北ノ山.
+  const positive = pointFor([179, 190, 208, 169, null], [175, 172, 170, 167, 164]);
+  assert.equal(positive.observedMeanText, "18.7℃");
+  assert.equal(positive.normalMeanText, "17.0℃");
+  assert.equal(positive.anomalyText, "+1.7℃");
+  assert.equal(positive.anomaly, 1.65);
+  const negative = pointFor([217, 227, 266, null, 228], [247, 245, 244, 242, 240]);
+  assert.equal(negative.observedMeanText, "23.5℃");
+  assert.equal(negative.normalMeanText, "24.4℃");
+  assert.equal(negative.anomalyText, "-1.0℃");
+  assert.equal(negative.anomaly, -0.95);
+});
+
+test("arbitrary-period anomalies are rounded independently of the displayed means", () => {
+  // 2026-10-21 to 10-22, 福岡. Subtracting displayed means would give +2.3.
+  const point = pointFor([221, 197], [186, 185]);
+  assert.equal(point.observedMeanText, "20.9℃");
+  assert.equal(point.normalMeanText, "18.6℃");
+  assert.equal(point.anomalyText, "+2.4℃");
+  assert.equal(point.anomaly, 2.35);
+  const cold = pointFor([-221, -197], [-186, -185]);
+  assert.equal(cold.normalMeanText, "-18.6℃");
+  assert.equal(cold.anomalyText, "-2.4℃");
+});
+
+test("signed ties at zero, sub-tenths, and raw color boundaries stay distinct", () => {
+  assert.equal(pointFor([0, 1], [0, 0]).anomalyText, "+0.1℃");
+  assert.equal(pointFor([0, -1], [0, 0]).anomalyText, "-0.1℃");
+  assert.equal(pointFor([0, -1, 0], [0, 0, 0]).anomalyText, "0.0℃");
+  assert.equal(pointFor([83], [78]).anomaly, 0.5);
+  assert.equal(pointFor([78], [83]).anomaly, -0.5);
+  const above = pointFor([81, 81, 82], [76, 76, 76]);
+  assert.equal(above.anomalyText, "+0.5℃");
+  assert.ok(above.anomaly > 0.5);
+});
+
 test("Hanamaki remains comparable when the five-day archive normal is missing or inconsistent", () => {
   const store = fixture();
   const dataset = store.recentTemperature;

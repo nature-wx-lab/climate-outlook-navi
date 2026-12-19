@@ -20,6 +20,16 @@ async function fetchOptionalJson(path) {
   return response.json();
 }
 
+async function fetchSeasonAsset(entry) {
+  const response = await fetch(`./data/season/${cleanRelativePath(entry.path)}?v=${entry.sha256}`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`発表データを取得できませんでした（HTTP ${response.status}）`);
+  const bytes = await response.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  if (bytes.byteLength !== entry.bytes || hash !== entry.sha256) throw new Error("発表データの検査に失敗しました");
+  return JSON.parse(decoder.decode(bytes));
+}
+
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
@@ -228,6 +238,17 @@ function manifestPathFor(code, entry) {
     || (code === "201" ? "manifest.json" : `elements/${code}/manifest.json`);
 }
 
+// Match the updater's Decimal ROUND_HALF_UP. Keep the numerator in integer
+// tenths until rounding, including when the value is negative or exactly tied.
+function roundedMeanTenths(sum, count) {
+  return Math.sign(sum) * Math.floor((2 * Math.abs(sum) + count) / (2 * count));
+}
+
+function temperatureText(sum, count, signed = false) {
+  const tenths = roundedMeanTenths(sum, count);
+  return `${signed && tenths > 0 ? "+" : ""}${(tenths / 10).toFixed(1)}℃`;
+}
+
 export class ClimateDataStore {
   constructor() {
     this.climateCatalog = null;
@@ -237,7 +258,7 @@ export class ClimateDataStore {
     this.climateManifest = null;
     this.climateBase = "";
     this.seasonManifest = null;
-    this.seasonLatest = null;
+    this.seasonLatest = { products: {} };
     this.seasonArchive = { editions: [] };
     this.selectedSeasonProducts = new Map();
     this.editionCache = new Map();
@@ -249,12 +270,10 @@ export class ClimateDataStore {
   }
 
   async initialize(requestedElement = "201") {
-    const [catalog, seasonManifest, recentTemperatureManifest] = await Promise.all([
+    const [catalog, recentTemperatureManifest] = await Promise.all([
       fetchOptionalJson(`${CLIMATE_ROOT}/catalog.json`),
-      fetchJson("./data/season/manifest.json"),
       fetchJson(`${RECENT_TEMPERATURE_ROOT}/manifest.json`),
     ]);
-    this.seasonManifest = seasonManifest;
     this.recentTemperatureManifest = recentTemperatureManifest;
 
     if (catalog) {
@@ -282,24 +301,10 @@ export class ClimateDataStore {
       : String(this.climateCatalog.default_element || "201");
     await this.setElement(initialCode);
 
-    const version = encodeURIComponent(seasonManifest.dataset_id);
-    const [seasonLatest, regions, recentTemperature] = await Promise.all([
-      fetchJson(`./data/season/${seasonManifest.files.latest.path}?v=${version}`),
-      fetchJson(`./data/season/${seasonManifest.files.regions.path}?v=${version}`),
-      fetchJson(
-        `${RECENT_TEMPERATURE_ROOT}/${recentTemperatureManifest.files.latest.path}`
-        + `?v=${encodeURIComponent(recentTemperatureManifest.dataset_id)}`,
-      ),
-    ]);
-    if (seasonLatest.dataset_id !== seasonManifest.dataset_id || regions.features?.length !== 385) {
-      throw new Error("季節予報データ契約が一致しません");
-    }
-    this.seasonLatest = seasonLatest;
-    this.latestRegions = regions;
-    if (seasonManifest.files.archive) {
-      this.seasonArchive = await fetchJson(`./data/season/${seasonManifest.files.archive.path}?v=${seasonManifest.files.archive.sha256}`);
-    }
-    this.regions = regions;
+    const recentTemperature = await fetchJson(
+      `${RECENT_TEMPERATURE_ROOT}/${recentTemperatureManifest.files.latest.path}`
+      + `?v=${encodeURIComponent(recentTemperatureManifest.dataset_id)}`,
+    );
     if (
       recentTemperature.schema_version !== 2
       || recentTemperature.dataset_id !== recentTemperatureManifest.dataset_id
@@ -309,11 +314,28 @@ export class ClimateDataStore {
       throw new Error("最近の気温平年差データ契約が一致しません");
     }
     this.recentTemperature = recentTemperature;
-    this.regionIndex = regions.features.map((feature) => ({
-      feature,
-      bounds: geometryBounds(feature.geometry),
-    }));
     return this;
+  }
+
+  // An expired or unreachable forecast must not block observations or climate links.
+  async loadSeason() {
+    const manifest = await fetchJson("./data/season/manifest.json");
+    const { latest, regions: boundaries, archive, collection } = manifest.files;
+    const [seasonLatest, regions, history, status] = await Promise.all([
+      fetchJson(`./data/season/${latest.path}?v=${manifest.dataset_id}`),
+      fetchJson(`./data/season/${boundaries.path}?v=${manifest.dataset_id}`),
+      fetchSeasonAsset(archive),
+      fetchSeasonAsset(collection),
+    ]);
+    if (seasonLatest.dataset_id !== manifest.dataset_id || regions.features?.length !== 385
+      || !Array.isArray(history.editions) || !Array.isArray(status.expected_issues)) {
+      throw new Error("季節予報データ契約が一致しません");
+    }
+    this.seasonLatest = seasonLatest;
+    this.latestRegions = regions;
+    this.seasonArchive = history;
+    this.collectionStatus = status;
+    this.seasonManifest = manifest;
   }
 
   elements() {
@@ -324,7 +346,7 @@ export class ClimateDataStore {
     return this.elementEntries.has(String(code));
   }
 
-  async setElement(code) {
+  async setElement(code, stillSelected = () => true) {
     const elementCode = String(code);
     const entry = this.elementEntries.get(elementCode);
     if (!entry) throw new Error(`Unknown climate element: ${elementCode}`);
@@ -341,6 +363,7 @@ export class ClimateDataStore {
     if (loaded.manifest.mesh_count !== EXPECTED_MESH_COUNT || manifestCode !== elementCode) {
       throw new Error(`気候データ契約が一致しません: ${elementCode}`);
     }
+    if (!stillSelected()) return null;
     this.activeElementCode = elementCode;
     this.climateManifest = loaded.manifest;
     this.climateBase = loaded.base;
@@ -432,8 +455,21 @@ export class ClimateDataStore {
     return this.seasonArchive.editions.filter((entry) => entry.product === product);
   }
 
+  latestEditionId(product) {
+    const entries = this.forecastEditions(product);
+    const latest = this.seasonManifest?.products?.[product];
+    if (!latest) return entries[0]?.id;
+    return entries.find(entry => entry.report_datetime === latest.report_datetime
+      && entry.id.endsWith(`-${latest.source_sha256.slice(0, 12)}`))?.id;
+  }
+
   async useForecastEdition(product, id = "latest") {
     const sequence = this.editionSequence = (this.editionSequence || 0) + 1;
+    if (!this.seasonManifest) {
+      this.seasonRequest ??= this.loadSeason().finally(() => { this.seasonRequest = null; });
+      await this.seasonRequest;
+      if (sequence !== this.editionSequence) return false;
+    }
     const entries = this.forecastEditions(product);
     const current = this.seasonLatest.products?.[product] || null;
     // Current official delivery wins over archive ordering, including corrections.
@@ -443,11 +479,11 @@ export class ClimateDataStore {
     let selected = current;
     if (entry) {
       if (!this.editionCache.has(entry.id)) {
-        const [edition, geometry] = await Promise.all([
-          fetchJson(`./data/season/${entry.path}?v=${entry.sha256}`),
-          fetchJson(`./data/season/${entry.regions.path}?v=${entry.regions.sha256}`),
-        ]);
-        if (edition.product_id !== product || edition.product.report_datetime !== entry.report_datetime) throw new Error("発表版が一致しません");
+        const [edition, geometry] = await Promise.all([fetchSeasonAsset(entry), fetchSeasonAsset(entry.regions)]);
+        if (edition.product_id !== product || edition.product.report_datetime !== entry.report_datetime
+          || !entry.id.endsWith(`-${edition.source_sha256.slice(0, 12)}`) || geometry.features?.length !== 385) {
+          throw new Error("発表版が一致しません");
+        }
         this.editionCache.set(entry.id, { product: edition.product, regions: geometry });
       }
       const cached = this.editionCache.get(entry.id);
@@ -455,10 +491,11 @@ export class ClimateDataStore {
       regions = cached.regions;
     }
     if (sequence !== this.editionSequence) return false;
+    const index = regions.features.map((feature) => ({ feature, bounds: geometryBounds(feature.geometry) }));
     if (selected) this.selectedSeasonProducts.set(product, selected);
     else this.selectedSeasonProducts.delete(product);
     this.regions = regions;
-    this.regionIndex = regions.features.map((feature) => ({ feature, bounds: geometryBounds(feature.geometry) }));
+    this.regionIndex = index;
     return true;
   }
 
@@ -522,19 +559,19 @@ export class ClimateDataStore {
     const dateIndexes = new Map(dataset.dates.map((value, index) => [value, index]));
     const selectedDates = dataset.dates.filter((value) => value >= start && value <= end);
     const points = dataset.stations.flatMap((station) => {
-      const observed = [];
-      const dailyNormals = [];
+      let observedSum = 0;
+      let normalSum = 0;
+      let validDays = 0;
       selectedDates.forEach((dateText) => {
         const actual = station.observed_tenths[dateIndexes.get(dateText)];
         const normal = station.normal_tenths[normalIndex.get(dateText.slice(5))];
         if (Number.isFinite(actual) && Number.isFinite(normal)) {
-          observed.push(actual);
-          dailyNormals.push(normal);
+          observedSum += actual;
+          normalSum += normal;
+          validDays++;
         }
       });
-      if (observed.length / expectedDays < minimumValidRatio) return [];
-      const observedMean = observed.reduce((sum, value) => sum + value, 0) / observed.length / 10;
-      let normalMean;
+      if (validDays / expectedDays < minimumValidRatio) return [];
       let normalMethod = "daily";
       if (expectedDays === 5) {
         // Use every calendar day in the requested period, including a day
@@ -545,12 +582,12 @@ export class ClimateDataStore {
           return station.normal_tenths[normalIndex.get(day)];
         });
         if (!fullPeriodNormals.every(Number.isFinite)) return [];
-        const fiveDayNormal = Math.round(fullPeriodNormals.reduce((sum, value) => sum + value, 0) / 5);
-        normalMean = fiveDayNormal / 10;
+        const fiveDayNormal = roundedMeanTenths(fullPeriodNormals.reduce((sum, value) => sum + value, 0), 5);
+        // Express the fixed five-day reference over the same denominator as the observations.
+        normalSum = fiveDayNormal * validDays;
         normalMethod = "official_daily_full_period";
-      } else {
-        normalMean = dailyNormals.reduce((sum, value) => sum + value, 0) / dailyNormals.length / 10;
       }
+      const anomalySum = observedSum - normalSum;
       return [{
         stationId: station.station_id,
         stationType: station.station_type,
@@ -559,10 +596,13 @@ export class ClimateDataStore {
         lat: station.lat,
         lon: station.lon,
         elevationM: station.elevation_m,
-        anomaly: observedMean - normalMean,
-        observedMean,
-        normalMean,
-        validDays: observed.length,
+        anomaly: anomalySum / (validDays * 10),
+        observedMean: observedSum / (validDays * 10),
+        normalMean: normalSum / (validDays * 10),
+        anomalyText: temperatureText(anomalySum, validDays, true),
+        observedMeanText: temperatureText(observedSum, validDays),
+        normalMeanText: temperatureText(normalSum, validDays),
+        validDays,
         expectedDays,
         normalMethod,
       }];

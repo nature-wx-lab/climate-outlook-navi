@@ -219,6 +219,44 @@ class SeasonCollectionTests(unittest.TestCase):
         self.assertEqual(self.requested_products(fetch), ["P1M"])
         self.calendar_fetch.assert_not_called()
 
+    def test_month_end_checked_on_every_element_in_cache_and_archive_even_with_valid_hashes(self):
+        self.seed()
+        self.new_weekly()
+        self.update()
+        manifest_path = self.root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        index = season.verified_json(self.root, manifest["files"]["archive"])
+        entry = next(item for item in index["editions"] if item["id"].startswith("P1M-20261029T1430-"))
+        archive = season.verified_json(self.root, entry)
+        product = archive["product"]
+        for element in season.ELEMENTS:
+            self.assertEqual(product["elements"][element]["terms"][0]["end"], "2026-11-30T23:59:59+09:00")
+        product["elements"]["sunshine"]["terms"][0]["end"] = "2026-11-29T23:59:59+09:00"
+        codes = {feature["properties"]["code"] for feature in self.reference["regions"]["features"]}
+        with self.assertRaisesRegex(ValueError, "period mismatch"):
+            season.validate_cached_product("P1M", product, codes)
+        issue_path = self.root / entry["path"]
+        season.atomic_json(issue_path, archive)
+        entry.update(season.file_entry(self.root, issue_path))
+        index_path = self.root / manifest["files"]["archive"]["path"]
+        season.atomic_json(index_path, index)
+        manifest["files"]["archive"] = season.file_entry(self.root, index_path)
+        season.atomic_json(manifest_path, manifest)
+        with self.assertRaisesRegex(AssertionError, "period mismatch"):
+            contract.verify_season(self.site_root)
+
+    def test_boolean_probability_rejected_by_cache_and_public_contract(self):
+        self.seed()
+        latest = self.latest()
+        product = latest["products"]["P1M"]
+        regions = product["elements"]["temperature"]["terms"][0]["regions"]
+        regions["hoppo"]["probabilities"] = [True, 39, 60]
+        with self.assertRaisesRegex(ValueError, "probability mismatch"):
+            season.validate_cached_product("P1M", product, set(regions))
+        manifest = json.loads((self.root / "manifest.json").read_text())
+        with self.assertRaisesRegex(AssertionError, "probability mismatch"):
+            contract.verify_season_v2(manifest, latest, set(regions))
+
     def test_partial_collection_passes_data_contract_with_incomplete_status(self):
         self.seed()
         self.mark_failed("P3M")

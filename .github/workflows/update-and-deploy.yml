@@ -71,6 +71,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -B -m unittest discover -s scripts -p 'test_*.py'
 
+      - name: Run map and sharing regression tests
+        run: node --test scripts/test*.mjs
+
       - name: Refresh validated seasonal forecast derivative
         id: season_refresh
         continue-on-error: true

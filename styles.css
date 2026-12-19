@@ -312,6 +312,16 @@ select:disabled { color: #40545c; background: #edf2f4; opacity: 1; }
 }
 body.recent-view .map-info { max-width: calc(100% - 30px); }
 body.recent-view.detail-collapsed .map-info { max-width: calc(100% - 75px); }
+body.forecast-view .map-info {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 90px);
+  width: max-content;
+  white-space: normal;
+}
+body.forecast-view .map-info span { padding-left: 0; border-left: 0; }
+body.forecast-view .map-info strong, body.forecast-view .map-info span { overflow: visible; }
 .climate-legend, .season-legend {
   position: absolute;
   z-index: 700;
@@ -518,9 +528,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
     padding: 46px 10px 12px;
     box-shadow: 0 3px 16px #18323d3b;
   }
-  body.has-selection:not(.detail-mobile-closed) .detail-panel,
-  body.has-preview:not(.detail-mobile-closed) .detail-panel { display: block; }
-  body.detail-manually-open:not(.detail-collapsed) .detail-panel { display: block; }
+  body:not(.detail-collapsed):is(.has-selection, .has-preview, .detail-manually-open) .detail-panel { display: block; }
   .detail-toggle, body.detail-collapsed .detail-toggle { top: 8px; right: 8px; width: 40px; }
   body.has-preview .detail-panel { pointer-events: none; }
   body.has-preview .detail-panel .panel-close { display: none; }
@@ -545,6 +553,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
   .reading-guide { display: none; }
   .control-panel section + section { margin-top: 9px; padding-top: 8px; }
   .map-info { left: 7px; right: 53px; flex-direction: column; align-items: stretch; gap: 1px; max-width: none; transform: none; padding: 5px 9px; white-space: normal; }
+  body.forecast-view .map-info { align-items: stretch; width: auto; max-width: none; }
   .map-info strong, .map-info span { overflow: visible; text-overflow: clip; }
   .map-info strong { font-size: 11px; line-height: 1.2; }
   .map-info span { padding-left: 0; border-left: 0; font-size: 9px; line-height: 1.2; }
@@ -559,6 +568,7 @@ footer a { color: inherit; text-decoration-thickness: 1px; text-underline-offset
 
 @media (max-width: 1024px) and (max-height: 560px), (pointer: coarse) and (max-height: 560px) {
   .detail-panel { top: 4px; bottom: 4px; max-height: none; }
+  .detail-panel .panel-close { margin-right: 40px; }
 }
 
 @media (max-width: 560px) {
